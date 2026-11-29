@@ -431,6 +431,32 @@ tbody tr:hover {
   color: #fbbf24;
 }
 
+/* Estados de las programaciones de viajes (Día 11) */
+.badge.estado-programado {
+  background: rgba(37, 99, 235, 0.2);
+  color: #93c5fd;
+}
+
+.badge.estado-en_transito {
+  background: rgba(22, 163, 74, 0.18);
+  color: #86efac;
+}
+
+.badge.estado-retrasado {
+  background: rgba(217, 119, 6, 0.2);
+  color: #fbbf24;
+}
+
+.badge.estado-finalizado {
+  background: rgba(148, 163, 184, 0.18);
+  color: var(--muted);
+}
+
+.badge.estado-cancelado {
+  background: rgba(220, 38, 38, 0.18);
+  color: #fca5a5;
+}
+
 /* ---------- Formularios compartidos ---------- */
 
 .form-panel {

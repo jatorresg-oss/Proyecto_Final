@@ -48,6 +48,8 @@ C:\xampp\php\php.exe -S 127.0.0.1:8005 -t public
 | Método | Ruta | Autenticación | Descripción |
 |---|---|---|---|
 | GET | `/health` | No | Estado del microservicio |
+| GET | `/viajes` | Sí (Bearer) | Listado de viajes programados (verificación de BD) |
+| GET | `/viajes/{id}` | Sí (Bearer) | Detalle de un viaje programado |
 | GET | `/seguimientos` | Sí (Bearer) | Listado de seguimientos (verificación de BD) |
 
 Todos los recursos excepto `/health` exigen `Authorization: Bearer <token>`. El
@@ -65,9 +67,19 @@ proyecto. Este microservicio vive en `backend/ms-viajes/` dentro del repositorio
 tabla (está en la base compartida `logitrans`) para iniciar el viaje, cambiar su
 estado y finalizarlo. Cada novedad se registra en `seguimientos_viajes`.
 
+## Base de viajes (Día 11)
+
+`GET /viajes` admite los filtros `?conductor_id=&vehiculo_id=&ruta_id=&estado=&fecha=`
+y `GET /viajes/{id}` devuelve una programación o `404` con `{ "message": "..." }`.
+Ambos responden `application/json` y solo leen: **todavía no hay endpoints para
+iniciar, cambiar estado ni finalizar** (Día 12). Los errores de base de datos
+responden `500` con el mismo formato.
+
 ## Estado del proyecto
 
 - **Día 1:** esqueleto del microservicio, CORS, conexión a la base de datos y
   endpoint de salud.
 - **Día 2:** base única `logitrans`, modelo ajustado y datos de prueba.
 - **Día 3:** middleware de token compartido por los 5 microservicios.
+- **Día 11:** base de viajes: `ViajesController`, `ViajesRepository` y lectura de
+  `programaciones_viajes` desde la base compartida.

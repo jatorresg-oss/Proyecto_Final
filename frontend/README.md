@@ -16,7 +16,8 @@ frontend/
 │  ├─ dashboard.html        Panel operativo (acceso a los módulos)
 │  ├─ conductores.html      ABM de conductores, filtros y estados
 │  ├─ vehiculos.html        ABM de vehículos, filtros y estados
-│  └─ rutas.html            ABM de rutas, filtros y tiempos estimados
+│  ├─ rutas.html            ABM de rutas, filtros y tiempos estimados
+│  └─ programacion.html     Programación de viajes
 ├─ css/
 │  └─ styles.css
 ├─ js/
@@ -27,7 +28,8 @@ frontend/
 │  ├─ ui.js                 Utilidades compartidas (mensajes, badges, tablas)
 │  ├─ conductores.js        Listado, formulario y acciones de conductores
 │  ├─ vehiculos.js          Listado, formulario y acciones de vehículos
-│  └─ rutas.js              Listado, formulario, filtros y tiempos de rutas
+│  ├─ rutas.js              Listado, formulario, filtros y tiempos de rutas
+│  └─ programacion.js       Catálogos, filtros, alta, reprogramación y cancelación
 └─ README.md
 ```
 
@@ -100,10 +102,10 @@ ENUM. El backend vuelve a validar y sus errores 409/422 se muestran al usuario.
 ### Refactor compartido
 
 - `api.js` mantiene `apiRequest()` como único `fetch` y agrega `buildQuery()` y
-  el objeto `Api` con los contratos de `auth`, `conductores`, `vehiculos` y
-  `rutas`.
+  el objeto `Api` con los contratos de `auth`, `conductores`, `vehiculos`,
+  `rutas` y `programaciones`.
 - `ui.js` centraliza mensajes, badges, celdas, botones, filas vacías, fecha ISO,
-  formato numérico y confirmaciones. Los tres módulos lo usan.
+  formato numérico y confirmaciones. Los cuatro módulos lo usan.
 
 ## Módulo de rutas (Día 9)
 
@@ -121,9 +123,27 @@ origen/destino obligatorios de 2 a 100 caracteres, distancia > 0 con máximo 2
 decimales y tiempo estimado de hasta 50 caracteres. El backend revalida y sus
 errores 409/422 se muestran al usuario.
 
-La programación de viajes no se implementa todavía: su contrato quedó diseñado
-en [`docs/contrato-programacion.md`](../docs/contrato-programacion.md) para el
-Día 10 y su frontend para el Día 11.
+## Módulo de programación (Día 11)
+
+Página `pages/programacion.html`, accesible desde la tarjeta «Programación» del
+panel y desde la navegación superior. Usa `GET /programaciones` (filtros
+`conductor_id`, `vehiculo_id`, `ruta_id`, `estado` y `fecha`),
+`GET /programaciones/{id}`, `POST /programaciones`, `PUT /programaciones/{id}` y
+`PATCH /programaciones/{id}` de ms-rutas.
+
+Los `<select>` se llenan en paralelo con los conductores y vehículos
+`disponibles` y con todas las rutas; muestran como ayuda la licencia y el
+teléfono del conductor, la capacidad del vehículo y la distancia/tiempo de la
+ruta. Al reprogramar se conserva el recurso actual aunque ya no esté disponible
+en el catálogo, para no perder el valor; el backend vuelve a validarlo.
+
+Incluye tabla con badges de los cinco estados, filtros combinables, alta,
+reprogramación y cancelación (solo desde `programado`/`retrasado`). Las reglas
+de validación se repiten en `programacion.js` y en
+`ProgramacionesController.php`: campos obligatorios, IDs válidos, fecha de
+salida no anterior a hoy en el alta, llegada no anterior a la salida y hora
+`HH:MM`. Los errores 409/422 del backend se muestran al usuario. El contrato
+completo está en [`docs/contrato-programacion.md`](../docs/contrato-programacion.md).
 
 ## Estado del proyecto
 
@@ -134,3 +154,5 @@ Día 10 y su frontend para el Día 11.
 - **Día 5:** módulo completo de conductores en el frontend.
 - **Día 7:** frontend de vehículos y capas compartidas `api.js`/`ui.js`.
 - **Día 9:** frontend de rutas y diseño del contrato de programación.
+- **Día 11:** frontend de programación con catálogos dinámicos, filtros, alta,
+  reprogramación, cancelación y badges de estado.

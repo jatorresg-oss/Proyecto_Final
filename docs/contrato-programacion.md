@@ -1,9 +1,8 @@
 # Contrato de programación de viajes (implementado — Día 10)
 
 Contrato de la **programación de viajes** de `ms-rutas` (puerto 8004), diseñado
-en el Día 9 e implementado en el **Día 10**. La conexión desde el frontend
-(`Api.programaciones` y `pages/programacion.html`) queda para el **Día 11**.
-Todos los endpoints de este documento están disponibles y probados.
+en el Día 9, implementado en el **Día 10** y conectado al frontend en el
+**Día 11**. Todos los endpoints de este documento están disponibles y probados.
 
 ## 1. Restricción de arquitectura
 
@@ -133,9 +132,9 @@ se puede cancelar desde `ms-rutas` (409); debe gestionarse como novedad en
 Todas las respuestas de error usan `{ "message": "..." }` y
 `Content-Type: application/json`.
 
-## 5. Contrato previsto en el frontend (Día 11)
+## 5. Contrato del frontend (implementado en el Día 11)
 
-`api.js` agregará el objeto `Api.programaciones` (mismo patrón que
+`api.js` agregó el objeto `Api.programaciones` (mismo patrón que
 `conductores`, `vehiculos` y `rutas`):
 
 ```js
@@ -216,3 +215,19 @@ Decisiones concretas:
 Pruebas ejecutadas: `GET` (listado, filtros, detalle y 404), `POST` (201 y
 errores 400/409/422), `PUT` (200), `PATCH` (cancelación 200, transiciones 409),
 token ausente (401) y filtro por estado cancelado (200).
+
+## 9. Cierre del Día 11 (frontend + base de ms-viajes)
+
+- [x] `Api.programaciones` expone `listar`, `obtener`, `crear`, `reprogramar` y
+      `cancelar` en `frontend/js/api.js`.
+- [x] `pages/programacion.html` y `js/programacion.js` cargan los tres catálogos
+      en paralelo y llenan los `<select>` sin insertar HTML de la API.
+- [x] La tabla aplica los cinco filtros, muestra badges de estado y oculta
+      reprogramar/cancelar cuando el viaje ya no es editable.
+- [x] Alta, reprogramación y cancelación muestran mensajes de éxito/error y
+      recargan el listado; cualquier `401` vuelve al login.
+- [x] La navegación de las cuatro páginas y la tarjeta del panel enlazan con la
+      programación; `styles.css` incluye los badges de los cinco estados.
+- [x] `ms-viajes` incorpora `ViajesController`, `ViajesRepository` y los
+      endpoints de lectura `GET /viajes` y `GET /viajes/{id}` contra la base
+      compartida. Los cambios de estado quedan para el Día 12.

@@ -18,6 +18,18 @@ Content-Type: application/json
 ### Estado del servicio (público)
 GET {{host}}/health
 
+### Listado de viajes programados (requiere token)
+GET {{host}}/viajes
+Authorization: Bearer {{token}}
+
+### Viajes filtrados (los 5 filtros son opcionales)
+GET {{host}}/viajes?estado=programado&fecha=2026-11-20
+Authorization: Bearer {{token}}
+
+### Detalle de un viaje (404 si no existe)
+GET {{host}}/viajes/1
+Authorization: Bearer {{token}}
+
 ### Listado de seguimientos (requiere token)
 GET {{host}}/seguimientos
 Authorization: Bearer {{token}}

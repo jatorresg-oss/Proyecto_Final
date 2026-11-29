@@ -19,10 +19,12 @@ frontend-logistica/
 │  │  ├─ dashboard.html          Panel operativo
 │  │  ├─ conductores.html        ABM de conductores
 │  │  ├─ vehiculos.html          ABM de vehículos
-│  │  └─ rutas.html              ABM de rutas y tiempos estimados
+│  │  ├─ rutas.html              ABM de rutas y tiempos estimados
+│  │  └─ programacion.html       Programación de viajes
 │  ├─ css/styles.css
 │  └─ js/                        api.js, auth.js, login.js, dashboard.js,
-│                                ui.js, conductores.js, vehiculos.js, rutas.js
+│                                ui.js, conductores.js, vehiculos.js,
+│                                rutas.js, programacion.js
 ├─ backend/
 │  ├─ ms-auth/                   Autenticación            (8001)
 │  ├─ ms-conductores/            Conductores              (8002)
@@ -102,11 +104,12 @@ cd frontend;               C:\xampp\php\php.exe -S 127.0.0.1:5501
 | ms-conductores | 8002 | `logitrans` | `GET /health`, CRUD de `/conductores`, búsquedas y cambio de estado |
 | ms-vehiculos | 8003 | `logitrans` | `GET /health`, CRUD de `/vehiculos`, búsquedas y cambio de estado |
 | ms-rutas | 8004 | `logitrans` | `GET /health`, CRUD de `/rutas`, búsquedas, tiempos y CRUD de programaciones (alta, filtros, reprogramación y cancelación) |
-| ms-viajes | 8005 | `logitrans` | `GET /health`, `GET /seguimientos` |
+| ms-viajes | 8005 | `logitrans` | `GET /health`, `GET /viajes`, `GET /viajes/{id}`, `GET /seguimientos` |
 
 Cada servicio documenta su contrato en su propio `README.md` y en
-`endpoints.http`. El contrato de programación de viajes (implementado en el
-Día 10) está en [`docs/contrato-programacion.md`](docs/contrato-programacion.md).
+`endpoints.http`. El contrato de programación de viajes (implementado en el Día
+10 y conectado al frontend en el Día 11) está en
+[`docs/contrato-programacion.md`](docs/contrato-programacion.md).
 
 ## Autenticación
 
@@ -152,6 +155,8 @@ al cargar el panel.
   y diseño del contrato de programación para el Día 10.
 - **Día 10:** programación de viajes en ms-rutas: alta, filtros, detalle,
   reprogramación y cancelación, con validación de disponibilidad en backend.
+- **Día 11:** frontend de programación (catálogos dinámicos, filtros, alta,
+  reprogramación y cancelación) y base de lectura de viajes en ms-viajes.
 
 ## Requisitos de entrega
 

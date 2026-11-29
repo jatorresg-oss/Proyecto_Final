@@ -161,4 +161,26 @@ const Api = {
       return apiRequest(API.rutas, `/rutas/${id}`, { method: "DELETE" });
     },
   },
+
+  /** Programación de viajes (Día 11): la gestiona ms-rutas, puerto 8004. */
+  programaciones: {
+    listar(filtros = {}) {
+      return apiRequest(API.rutas, `/programaciones${buildQuery(filtros)}`);
+    },
+    obtener(id) {
+      return apiRequest(API.rutas, `/programaciones/${id}`);
+    },
+    crear(datos) {
+      return apiRequest(API.rutas, "/programaciones", { method: "POST", body: datos });
+    },
+    reprogramar(id, datos) {
+      return apiRequest(API.rutas, `/programaciones/${id}`, { method: "PUT", body: datos });
+    },
+    cancelar(id) {
+      return apiRequest(API.rutas, `/programaciones/${id}`, {
+        method: "PATCH",
+        body: { estado: "cancelado" },
+      });
+    },
+  },
 };
