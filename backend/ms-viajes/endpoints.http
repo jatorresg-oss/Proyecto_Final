@@ -30,6 +30,62 @@ Authorization: Bearer {{token}}
 GET {{host}}/viajes/1
 Authorization: Bearer {{token}}
 
+### Iniciar viaje (programado o retrasado -> en_transito; el body es opcional)
+POST {{host}}/viajes/1/iniciar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### Cambiar estado (transiciones válidas; 409 si no corresponde)
+PATCH {{host}}/viajes/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "estado": "retrasado"
+}
+
+### Registrar novedad (201: inserta seguimiento y actualiza el estado)
+POST {{host}}/viajes/1/novedades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "novedad": "Retraso por bloqueo en la vía",
+  "estado": "retrasado"
+}
+
+### Novedad sin novedad -> 422
+POST {{host}}/viajes/1/novedades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "novedad": ""
+}
+
+### Finalizar viaje (solo si fue iniciado; el body es opcional)
+POST {{host}}/viajes/1/finalizar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### Finalizar dos veces -> 409
+POST {{host}}/viajes/1/finalizar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### Iniciar un viaje cancelado -> 409
+POST {{host}}/viajes/999/iniciar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
 ### Listado de seguimientos (requiere token)
 GET {{host}}/seguimientos
 Authorization: Bearer {{token}}

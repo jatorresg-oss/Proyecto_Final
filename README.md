@@ -104,7 +104,7 @@ cd frontend;               C:\xampp\php\php.exe -S 127.0.0.1:5501
 | ms-conductores | 8002 | `logitrans` | `GET /health`, CRUD de `/conductores`, búsquedas y cambio de estado |
 | ms-vehiculos | 8003 | `logitrans` | `GET /health`, CRUD de `/vehiculos`, búsquedas y cambio de estado |
 | ms-rutas | 8004 | `logitrans` | `GET /health`, CRUD de `/rutas`, búsquedas, tiempos y CRUD de programaciones (alta, filtros, reprogramación y cancelación) |
-| ms-viajes | 8005 | `logitrans` | `GET /health`, `GET /viajes`, `GET /viajes/{id}`, `GET /seguimientos` |
+| ms-viajes | 8005 | `logitrans` | `GET /health`, `GET /viajes`, `GET /viajes/{id}`, iniciar, cambio de estado, novedades, finalizar y `GET /seguimientos` |
 
 Cada servicio documenta su contrato en su propio `README.md` y en
 `endpoints.http`. El contrato de programación de viajes (implementado en el Día
@@ -157,6 +157,8 @@ al cargar el panel.
   reprogramación y cancelación, con validación de disponibilidad en backend.
 - **Día 11:** frontend de programación (catálogos dinámicos, filtros, alta,
   reprogramación y cancelación) y base de lectura de viajes en ms-viajes.
+- **Día 12:** ms-viajes gestiona el viaje: iniciar, transiciones de estado,
+  novedades y finalización, con registro en `seguimientos_viajes`.
 
 ## Requisitos de entrega
 

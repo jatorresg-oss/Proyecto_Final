@@ -50,6 +50,10 @@ C:\xampp\php\php.exe -S 127.0.0.1:8005 -t public
 | GET | `/health` | No | Estado del microservicio |
 | GET | `/viajes` | Sí (Bearer) | Listado de viajes programados (verificación de BD) |
 | GET | `/viajes/{id}` | Sí (Bearer) | Detalle de un viaje programado |
+| POST | `/viajes/{id}/iniciar` | Sí (Bearer) | `programado`/`retrasado` → `en_transito` |
+| PATCH | `/viajes/{id}/estado` | Sí (Bearer) | Cambiar estado respetando las transiciones |
+| POST | `/viajes/{id}/novedades` | Sí (Bearer) | Registrar novedad y actualizar estado (`201`) |
+| POST | `/viajes/{id}/finalizar` | Sí (Bearer) | Finalizar un viaje iniciado |
 | GET | `/seguimientos` | Sí (Bearer) | Listado de seguimientos (verificación de BD) |
 
 Todos los recursos excepto `/health` exigen `Authorization: Bearer <token>`. El
@@ -71,9 +75,52 @@ estado y finalizarlo. Cada novedad se registra en `seguimientos_viajes`.
 
 `GET /viajes` admite los filtros `?conductor_id=&vehiculo_id=&ruta_id=&estado=&fecha=`
 y `GET /viajes/{id}` devuelve una programación o `404` con `{ "message": "..." }`.
-Ambos responden `application/json` y solo leen: **todavía no hay endpoints para
-iniciar, cambiar estado ni finalizar** (Día 12). Los errores de base de datos
-responden `500` con el mismo formato.
+Los errores de base de datos responden `500` con el mismo formato.
+
+## Operaciones de viaje (Día 12)
+
+| Método | Ruta | Cuerpo | Respuesta |
+|---|---|---|---|
+| POST | `/viajes/{id}/iniciar` | `{}` o `{ "novedad": "..." }` (opcional) | `200` con `programacion` y `seguimiento` |
+| PATCH | `/viajes/{id}/estado` | `{ "estado": "retrasado" }` | `200` con la programación |
+| POST | `/viajes/{id}/novedades` | `{ "novedad": "...", "estado"?: "..." }` | `201` con `seguimiento` y `programacion` |
+| POST | `/viajes/{id}/finalizar` | `{}` o `{ "novedad": "..." }` (opcional) | `200` con `programacion` y `seguimiento` |
+
+Ejemplo:
+
+```http
+POST /viajes/1/novedades
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{ "novedad": "Retraso por bloqueo en la vía", "estado": "retrasado" }
+```
+
+### Reglas de negocio
+
+- Un viaje nace `programado` en ms-rutas. Puede iniciarse desde `programado` o
+  `retrasado`; un viaje cancelado o finalizado **no** se puede iniciar (`409`).
+- Transiciones permitidas: `programado` → `en_transito` / `retrasado` /
+  `cancelado`; `en_transito` → `retrasado` / `finalizado` / `cancelado`;
+  `retrasado` → `en_transito` / `finalizado` / `cancelado`.
+  `finalizado` y `cancelado` son terminales (`409` al intentar salir de ellos).
+- Solo se puede finalizar un viaje `en_transito` o `retrasado` (`409` si está
+  `programado`, `cancelado` o ya finalizado), y debe existir un seguimiento
+  `en_transito` que acredite que el viaje fue iniciado (`409` en caso contrario).
+- Toda novedad inserta una fila en `seguimientos_viajes` con la fecha y hora del
+  servidor y actualiza el `estado` de `programaciones_viajes`. Si no se envía
+  `estado`, se conserva el actual. Se permite repetir el mismo estado (por
+  ejemplo, varias novedades seguidas en `retrasado`).
+- Iniciar y finalizar también dejan su fila de seguimiento (`Viaje iniciado.` /
+  `Viaje finalizado.`, o el texto enviado en `novedad`).
+- `PATCH /estado` solo cambia la columna `estado`; para dejar constancia en el
+  historial use `POST /novedades`.
+- Errores con `{ "message": "..." }`: `400` cuerpo inválido, `401` token,
+  `404` programación inexistente, `409` transición no permitida, `422` estado o
+  novedad inválidos, `500` base de datos.
+
+> El `GET /viajes/{id}/seguimiento` (historial completo) y la pantalla de detalle
+> del viaje quedan para el Día 13.
 
 ## Estado del proyecto
 
@@ -83,3 +130,5 @@ responden `500` con el mismo formato.
 - **Día 3:** middleware de token compartido por los 5 microservicios.
 - **Día 11:** base de viajes: `ViajesController`, `ViajesRepository` y lectura de
   `programaciones_viajes` desde la base compartida.
+- **Día 12:** iniciar, cambiar estado, registrar novedades y finalizar, con
+  transiciones validadas y registro en `seguimientos_viajes`.

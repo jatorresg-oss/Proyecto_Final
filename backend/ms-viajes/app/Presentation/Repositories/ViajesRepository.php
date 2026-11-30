@@ -9,7 +9,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Throwable;
 
-/** Adaptadores HTTP de la base de viajes (Día 11): solo lectura. */
+/** Adaptadores HTTP de viajes: lectura (Día 11) y cambios operativos (Día 12). */
 class ViajesRepository
 {
     /** GET /viajes?conductor_id=&vehiculo_id=&ruta_id=&estado=&fecha= */
@@ -27,6 +27,56 @@ class ViajesRepository
     {
         return $this->run($response, function () use ($args) {
             return (new ViajesController())->find((int) ($args['id'] ?? 0));
+        });
+    }
+
+    /** POST /viajes/{id}/iniciar — el cuerpo es opcional. */
+    public function iniciar(Request $request, Response $response, array $args): Response
+    {
+        $body = $request->getParsedBody();
+        $body = is_array($body) ? $body : [];
+
+        return $this->run($response, function () use ($body, $args) {
+            return (new ViajesController())->iniciar((int) ($args['id'] ?? 0), $body);
+        });
+    }
+
+    /** PATCH /viajes/{id}/estado — body `{ "estado": "..." }`. */
+    public function cambiarEstado(Request $request, Response $response, array $args): Response
+    {
+        $body = $request->getParsedBody();
+
+        if (!is_array($body)) {
+            return $this->json($response, ['message' => 'Cuerpo JSON inválido.'], 400);
+        }
+
+        return $this->run($response, function () use ($body, $args) {
+            return (new ViajesController())->cambiarEstado((int) ($args['id'] ?? 0), $body);
+        });
+    }
+
+    /** POST /viajes/{id}/novedades — body `{ "novedad": "...", "estado"?: "..." }`. */
+    public function registrarNovedad(Request $request, Response $response, array $args): Response
+    {
+        $body = $request->getParsedBody();
+
+        if (!is_array($body)) {
+            return $this->json($response, ['message' => 'Cuerpo JSON inválido.'], 400);
+        }
+
+        return $this->run($response, function () use ($body, $args) {
+            return (new ViajesController())->registrarNovedad((int) ($args['id'] ?? 0), $body);
+        }, 201);
+    }
+
+    /** POST /viajes/{id}/finalizar — el cuerpo es opcional. */
+    public function finalizar(Request $request, Response $response, array $args): Response
+    {
+        $body = $request->getParsedBody();
+        $body = is_array($body) ? $body : [];
+
+        return $this->run($response, function () use ($body, $args) {
+            return (new ViajesController())->finalizar((int) ($args['id'] ?? 0), $body);
         });
     }
 

@@ -157,10 +157,10 @@ Página `pages/programacion.html` + `js/programacion.js`:
    y cancelación con mensajes de éxito/error.
 5. Cualquier `401` limpia la sesión y vuelve al login (`apiRequest`).
 
-## 6. Límite con ms-viajes (Día 12)
+## 6. Límite con ms-viajes (implementado en el Día 12)
 
 `ms-viajes` **no reprograma**: lee `programaciones_viajes` y actualiza solo
-`estado`, además de insertar filas en `seguimientos_viajes`. Contrato previsto:
+`estado`, además de insertar filas en `seguimientos_viajes`. Contrato vigente:
 
 | Método | Ruta | Regla |
 |---|---|---|
@@ -231,3 +231,20 @@ token ausente (401) y filtro por estado cancelado (200).
 - [x] `ms-viajes` incorpora `ViajesController`, `ViajesRepository` y los
       endpoints de lectura `GET /viajes` y `GET /viajes/{id}` contra la base
       compartida. Los cambios de estado quedan para el Día 12.
+
+## 10. Cierre del Día 12 (operaciones de ms-viajes)
+
+- [x] `POST /viajes/{id}/iniciar`: `programado`/`retrasado` → `en_transito`, con
+      seguimiento automático; `409` si el viaje está cancelado o finalizado.
+- [x] `PATCH /viajes/{id}/estado`: transiciones validadas (`409`), estado fuera
+      del ENUM o ausente (`422`) y detalle inexistente (`404`).
+- [x] `POST /viajes/{id}/novedades`: `201`, inserta en `seguimientos_viajes` y
+      actualiza el `estado` de la programación; la novedad vacía da `422`.
+- [x] `POST /viajes/{id}/finalizar`: solo desde `en_transito` o `retrasado` y con
+      seguimiento `en_transito` previo (`409` en caso contrario), con registro
+      automático de la finalización.
+- [x] `finalizado` y `cancelado` son terminales; se rechazan nuevas novedades.
+- [x] Escrituras agrupadas en transacciones y errores con
+      `{ "message": "..." }` (400/401/404/409/422/500).
+- [x] `README.md` y `endpoints.http` de ms-viajes documentan las operaciones.
+      El historial `GET /viajes/{id}/seguimiento` y su pantalla quedan para el Día 13.

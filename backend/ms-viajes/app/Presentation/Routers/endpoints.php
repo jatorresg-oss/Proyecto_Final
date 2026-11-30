@@ -10,9 +10,15 @@ return function (App $app) {
 
     // Todos los recursos requieren token Bearer; /health queda público.
     $app->group('', function (RouteCollectorProxy $group) {
-        // Base de viajes (Día 11): lectura de programaciones de la base compartida.
+        // Lectura de viajes (Día 11).
         $group->get('/viajes', [ViajesRepository::class, 'all']);
         $group->get('/viajes/{id}', [ViajesRepository::class, 'show']);
+
+        // Cambios operativos (Día 12). El historial GET queda para el Día 13.
+        $group->post('/viajes/{id}/iniciar', [ViajesRepository::class, 'iniciar']);
+        $group->patch('/viajes/{id}/estado', [ViajesRepository::class, 'cambiarEstado']);
+        $group->post('/viajes/{id}/novedades', [ViajesRepository::class, 'registrarNovedad']);
+        $group->post('/viajes/{id}/finalizar', [ViajesRepository::class, 'finalizar']);
 
         // Verificación de conexión con la tabla de seguimientos.
         $group->get('/seguimientos', [SeguimientosRepository::class, 'all']);
