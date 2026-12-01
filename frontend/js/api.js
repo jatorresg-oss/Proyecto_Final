@@ -183,4 +183,38 @@ const Api = {
       });
     },
   },
+
+  /** Viajes, estados y seguimiento (Día 13): los gestiona ms-viajes, puerto 8005. */
+  viajes: {
+    listar(filtros = {}) {
+      return apiRequest(API.viajes, `/viajes${buildQuery(filtros)}`);
+    },
+    obtener(id) {
+      return apiRequest(API.viajes, `/viajes/${id}`);
+    },
+    historial(id) {
+      return apiRequest(API.viajes, `/viajes/${id}/historial`);
+    },
+    iniciar(id) {
+      return apiRequest(API.viajes, `/viajes/${id}/iniciar`, { method: "POST" });
+    },
+    cambiarEstado(id, estado) {
+      return apiRequest(API.viajes, `/viajes/${id}/estado`, {
+        method: "PATCH",
+        body: { estado },
+      });
+    },
+    registrarNovedad(id, datos) {
+      return apiRequest(API.viajes, `/viajes/${id}/novedades`, {
+        method: "POST",
+        body: datos,
+      });
+    },
+    finalizar(id) {
+      return apiRequest(API.viajes, `/viajes/${id}/finalizar`, { method: "POST" });
+    },
+    seguimientos(filtros = {}) {
+      return apiRequest(API.viajes, `/seguimientos${buildQuery(filtros)}`);
+    },
+  },
 };

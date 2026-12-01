@@ -483,6 +483,54 @@ tbody tr:hover {
   margin-top: 1.25rem;
 }
 
+a.btn-small {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---------- Detalle de viaje (Día 13) ---------- */
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 1rem;
+}
+
+.detalle-item {
+  margin: 0.7rem 0;
+}
+
+.detalle-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.detalle-valor {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.detalle-completo {
+  grid-column: 1 / -1;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.novedad-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 [hidden] {
   display: none !important;
 }

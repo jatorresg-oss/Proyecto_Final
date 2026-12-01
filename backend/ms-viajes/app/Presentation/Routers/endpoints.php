@@ -14,13 +14,14 @@ return function (App $app) {
         $group->get('/viajes', [ViajesRepository::class, 'all']);
         $group->get('/viajes/{id}', [ViajesRepository::class, 'show']);
 
-        // Cambios operativos (Día 12). El historial GET queda para el Día 13.
+        // Cambios operativos (Día 12).
         $group->post('/viajes/{id}/iniciar', [ViajesRepository::class, 'iniciar']);
         $group->patch('/viajes/{id}/estado', [ViajesRepository::class, 'cambiarEstado']);
         $group->post('/viajes/{id}/novedades', [ViajesRepository::class, 'registrarNovedad']);
         $group->post('/viajes/{id}/finalizar', [ViajesRepository::class, 'finalizar']);
 
-        // Verificación de conexión con la tabla de seguimientos.
+        // Historial y consulta de novedades (Día 13).
+        $group->get('/viajes/{id}/historial', [SeguimientosRepository::class, 'historial']);
         $group->get('/seguimientos', [SeguimientosRepository::class, 'all']);
     })->add($auth);
 };

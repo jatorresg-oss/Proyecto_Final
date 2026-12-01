@@ -17,7 +17,9 @@ frontend/
 │  ├─ conductores.html      ABM de conductores, filtros y estados
 │  ├─ vehiculos.html        ABM de vehículos, filtros y estados
 │  ├─ rutas.html            ABM de rutas, filtros y tiempos estimados
-│  └─ programacion.html     Programación de viajes
+│  ├─ programacion.html     Programación de viajes
+│  ├─ viajes.html           Listado de viajes y filtros
+│  └─ viaje-detalle.html    Detalle, novedades e historial del viaje
 ├─ css/
 │  └─ styles.css
 ├─ js/
@@ -29,7 +31,9 @@ frontend/
 │  ├─ conductores.js        Listado, formulario y acciones de conductores
 │  ├─ vehiculos.js          Listado, formulario y acciones de vehículos
 │  ├─ rutas.js              Listado, formulario, filtros y tiempos de rutas
-│  └─ programacion.js       Catálogos, filtros, alta, reprogramación y cancelación
+│  ├─ programacion.js       Catálogos, filtros, alta, reprogramación y cancelación
+│  ├─ viajes.js             Listado de viajes con filtros y catálogos
+│  └─ viaje-detalle.js      Operaciones, novedades e historial del viaje
 └─ README.md
 ```
 
@@ -145,6 +149,29 @@ salida no anterior a hoy en el alta, llegada no anterior a la salida y hora
 `HH:MM`. Los errores 409/422 del backend se muestran al usuario. El contrato
 completo está en [`docs/contrato-programacion.md`](../docs/contrato-programacion.md).
 
+## Módulo de viajes y seguimiento (Día 13)
+
+Páginas `pages/viajes.html` y `pages/viaje-detalle.html`, accesibles desde la
+tarjeta «Viajes» del panel y desde la navegación superior de todos los módulos.
+Consume ms-viajes (8005): `GET /viajes` (filtros `conductor_id`, `vehiculo_id`,
+`ruta_id`, `estado` y `fecha`), `GET /viajes/{id}`, `GET /viajes/{id}/historial`,
+`POST /viajes/{id}/iniciar`, `PATCH /viajes/{id}/estado`,
+`POST /viajes/{id}/novedades` y `POST /viajes/{id}/finalizar`.
+
+El listado muestra badges de los cinco estados y un enlace «Ver detalle» por
+viaje. La pantalla de detalle muestra la programación con nombres de
+conductor/vehículo/ruta (tomados de sus microservicios), permite iniciar,
+finalizar o cancelar el viaje, aplicar una transición de estado y registrar
+novedades con cambio de estado opcional. Debajo presenta el historial
+cronológico con fecha, hora, estado y novedad.
+
+Los botones y los `<select>` se ajustan al estado actual: las transiciones
+terminales ocultan las acciones y el formulario de novedades; `finalizado` solo
+se ofrece si existe un seguimiento `en_transito`. Las validaciones de cliente
+repiten las reglas de `ViajesController.php` (novedad obligatoria de hasta 1000
+caracteres, transiciones permitidas y viaje iniciado) y los errores 404/409/422
+del backend se muestran al usuario.
+
 ## Estado del proyecto
 
 - **Día 1:** estructura del proyecto, estilos base, capa de acceso a la API y
@@ -156,3 +183,5 @@ completo está en [`docs/contrato-programacion.md`](../docs/contrato-programacio
 - **Día 9:** frontend de rutas y diseño del contrato de programación.
 - **Día 11:** frontend de programación con catálogos dinámicos, filtros, alta,
   reprogramación, cancelación y badges de estado.
+- **Día 13:** frontend de viajes: listado filtrable y detalle con acciones,
+  novedades e historial de seguimiento.

@@ -50,11 +50,12 @@ C:\xampp\php\php.exe -S 127.0.0.1:8005 -t public
 | GET | `/health` | No | Estado del microservicio |
 | GET | `/viajes` | Sí (Bearer) | Listado de viajes programados (verificación de BD) |
 | GET | `/viajes/{id}` | Sí (Bearer) | Detalle de un viaje programado |
+| GET | `/viajes/{id}/historial` | Sí (Bearer) | Programación + cronología de novedades (`404` si no existe) |
 | POST | `/viajes/{id}/iniciar` | Sí (Bearer) | `programado`/`retrasado` → `en_transito` |
 | PATCH | `/viajes/{id}/estado` | Sí (Bearer) | Cambiar estado respetando las transiciones |
 | POST | `/viajes/{id}/novedades` | Sí (Bearer) | Registrar novedad y actualizar estado (`201`) |
 | POST | `/viajes/{id}/finalizar` | Sí (Bearer) | Finalizar un viaje iniciado |
-| GET | `/seguimientos` | Sí (Bearer) | Listado de seguimientos (verificación de BD) |
+| GET | `/seguimientos` | Sí (Bearer) | Listado de seguimientos (filtros opcionales) |
 
 Todos los recursos excepto `/health` exigen `Authorization: Bearer <token>`. El
 token se obtiene en `POST http://127.0.0.1:8001/login` y se valida contra la base
@@ -119,8 +120,22 @@ Content-Type: application/json
   `404` programación inexistente, `409` transición no permitida, `422` estado o
   novedad inválidos, `500` base de datos.
 
-> El `GET /viajes/{id}/seguimiento` (historial completo) y la pantalla de detalle
-> del viaje quedan para el Día 13.
+## Historial y consulta de novedades (Día 13)
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| GET | `/viajes/{id}/historial` | `200` con `{ "programacion": {...}, "seguimientos": [...] }`; `404` si la programación no existe |
+| GET | `/seguimientos` | `200` con todas las filas de `seguimientos_viajes` |
+
+`GET /viajes/{id}/historial` devuelve el estado actual de `programaciones_viajes`
+junto a todas sus filas de `seguimientos_viajes`, ordenadas por `fecha`, `hora`
+e `id` (cronología). Un viaje recién programado responde con la lista vacía.
+
+`GET /seguimientos` admite los filtros opcionales `programacion_viaje_id`,
+`estado` y `fecha`, por ejemplo
+`GET /seguimientos?programacion_viaje_id=2&estado=en_transito`. Si el filtro
+`programacion_viaje_id` no es numérico se ignora; los errores de base de datos
+responden `500` con `{ "message": "..." }`, sin exponer detalles SQL.
 
 ## Estado del proyecto
 
@@ -132,3 +147,5 @@ Content-Type: application/json
   `programaciones_viajes` desde la base compartida.
 - **Día 12:** iniciar, cambiar estado, registrar novedades y finalizar, con
   transiciones validadas y registro en `seguimientos_viajes`.
+- **Día 13:** historial por viaje (`GET /viajes/{id}/historial`), filtros en
+  `/seguimientos` y pantalla de detalle en el frontend.

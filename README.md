@@ -20,11 +20,14 @@ frontend-logistica/
 │  │  ├─ conductores.html        ABM de conductores
 │  │  ├─ vehiculos.html          ABM de vehículos
 │  │  ├─ rutas.html              ABM de rutas y tiempos estimados
-│  │  └─ programacion.html       Programación de viajes
+│  │  ├─ programacion.html       Programación de viajes
+│  │  ├─ viajes.html             Listado de viajes
+│  │  └─ viaje-detalle.html      Detalle, novedades e historial
 │  ├─ css/styles.css
 │  └─ js/                        api.js, auth.js, login.js, dashboard.js,
 │                                ui.js, conductores.js, vehiculos.js,
-│                                rutas.js, programacion.js
+│                                rutas.js, programacion.js, viajes.js,
+│                                viaje-detalle.js
 ├─ backend/
 │  ├─ ms-auth/                   Autenticación            (8001)
 │  ├─ ms-conductores/            Conductores              (8002)
@@ -104,7 +107,7 @@ cd frontend;               C:\xampp\php\php.exe -S 127.0.0.1:5501
 | ms-conductores | 8002 | `logitrans` | `GET /health`, CRUD de `/conductores`, búsquedas y cambio de estado |
 | ms-vehiculos | 8003 | `logitrans` | `GET /health`, CRUD de `/vehiculos`, búsquedas y cambio de estado |
 | ms-rutas | 8004 | `logitrans` | `GET /health`, CRUD de `/rutas`, búsquedas, tiempos y CRUD de programaciones (alta, filtros, reprogramación y cancelación) |
-| ms-viajes | 8005 | `logitrans` | `GET /health`, `GET /viajes`, `GET /viajes/{id}`, iniciar, cambio de estado, novedades, finalizar y `GET /seguimientos` |
+| ms-viajes | 8005 | `logitrans` | `GET /health`, `GET /viajes`, `GET /viajes/{id}`, `GET /viajes/{id}/historial`, iniciar, cambio de estado, novedades, finalizar y `GET /seguimientos` con filtros |
 
 Cada servicio documenta su contrato en su propio `README.md` y en
 `endpoints.http`. El contrato de programación de viajes (implementado en el Día
@@ -159,6 +162,8 @@ al cargar el panel.
   reprogramación y cancelación) y base de lectura de viajes en ms-viajes.
 - **Día 12:** ms-viajes gestiona el viaje: iniciar, transiciones de estado,
   novedades y finalización, con registro en `seguimientos_viajes`.
+- **Día 13:** historial por viaje y filtros en `/seguimientos` (ms-viajes) y
+  frontend de viajes con detalle, novedades, estados e historial.
 
 ## Requisitos de entrega
 
