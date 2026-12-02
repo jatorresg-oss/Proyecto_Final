@@ -206,7 +206,7 @@ button:hover {
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .card {
@@ -252,6 +252,93 @@ button:hover {
 .badge.success {
   background: rgba(22, 163, 74, 0.18);
   color: #86efac;
+}
+
+/* ---------- Panel: resumen y secciones (Día 14) ---------- */
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 2rem 0 1rem;
+}
+
+.section-header h2 {
+  margin: 0;
+}
+
+.section-header-card {
+  margin: 0 0 1rem;
+}
+
+.section-header-card p {
+  margin: 0.2rem 0 0;
+}
+
+.text-small {
+  font-size: 0.8rem;
+}
+
+.link {
+  color: #93c5fd;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.stat-card.info {
+  border-left-color: #0ea5e9;
+}
+
+.stat-card.success {
+  border-left-color: var(--success);
+}
+
+.stat-card.warning {
+  border-left-color: var(--warning);
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.stat-value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-detail {
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 /* ---------- Navegación y encabezado de módulo ---------- */

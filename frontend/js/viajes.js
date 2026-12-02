@@ -60,7 +60,10 @@ async function initViajes() {
     await cargarViajes();
   });
 
-  await Promise.all([cargarCatalogos(), cargarViajes()]);
+  // Primero los catálogos y después el listado, para que la tabla muestre los
+  // nombres de conductor, vehículo y ruta en la primera pintada.
+  await cargarCatalogos();
+  await cargarViajes();
 }
 
 /** Los catálogos son auxiliares: si uno falla se muestran solo los IDs. */

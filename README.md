@@ -16,7 +16,7 @@ frontend-logistica/
 ├─ frontend/                     Interfaz web (puerto 5501)
 │  ├─ index.html                 Inicio de sesión
 │  ├─ pages/
-│  │  ├─ dashboard.html          Panel operativo
+│  │  ├─ dashboard.html          Panel con contadores y salidas activas
 │  │  ├─ conductores.html        ABM de conductores
 │  │  ├─ vehiculos.html          ABM de vehículos
 │  │  ├─ rutas.html              ABM de rutas y tiempos estimados
@@ -38,7 +38,8 @@ frontend-logistica/
 │  ├─ logitrans.sql              Esquema único + datos de prueba
 │  └─ README.md                  Instrucciones de importación
 ├─ docs/
-│  └─ contrato-programacion.md   Contrato de la programación (Día 10)
+│  ├─ contrato-programacion.md   Contrato de la programación (Día 10)
+│  └─ flujo-integracion.md       Flujo end-to-end y pruebas (Día 14)
 ├─ scripts/
 │  ├─ start-all.ps1              Levanta frontend y servicios
 │  ├─ health-check.ps1           Verifica /health
@@ -164,6 +165,10 @@ al cargar el panel.
   novedades y finalización, con registro en `seguimientos_viajes`.
 - **Día 13:** historial por viaje y filtros en `/seguimientos` (ms-viajes) y
   frontend de viajes con detalle, novedades, estados e historial.
+- **Día 14:** integración end-to-end del flujo (programar → iniciar → novedad →
+  estado → finalizar), corrección de la carga de catálogos y panel operativo con
+  contadores de los cinco servicios, salidas activas y accesos directos al
+  detalle. Ver [`docs/flujo-integracion.md`](docs/flujo-integracion.md).
 
 ## Requisitos de entrega
 

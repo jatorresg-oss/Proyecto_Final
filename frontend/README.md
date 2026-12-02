@@ -13,7 +13,7 @@ documentación general y los microservicios están en el `README.md` de la raíz
 frontend/
 ├─ index.html               Inicio de sesión
 ├─ pages/
-│  ├─ dashboard.html        Panel operativo (acceso a los módulos)
+│  ├─ dashboard.html        Panel operativo con contadores y salidas activas
 │  ├─ conductores.html      ABM de conductores, filtros y estados
 │  ├─ vehiculos.html        ABM de vehículos, filtros y estados
 │  ├─ rutas.html            ABM de rutas, filtros y tiempos estimados
@@ -172,6 +172,29 @@ repiten las reglas de `ViajesController.php` (novedad obligatoria de hasta 1000
 caracteres, transiciones permitidas y viaje iniciado) y los errores 404/409/422
 del backend se muestran al usuario.
 
+## Panel operativo e integración (Día 14)
+
+`pages/dashboard.html` es el punto de entrada después del login. Además de los
+accesos a los módulos, muestra:
+
+- **Contadores en vivo** de conductores (disponibles, en ruta, inactivos),
+  vehículos (disponibles, en ruta, mantenimiento), rutas y kilómetros
+  registrados, viajes activos y novedades de seguimiento.
+- **Salidas activas**: hasta cinco viajes en estado `programado`, `en_transito`
+  o `retrasado`, ordenados por fecha y hora, con enlace directo al detalle para
+  iniciar, registrar novedades o finalizar.
+- **Badges de los módulos** con los conteos reales de cada microservicio.
+
+Los cinco servicios se consultan en paralelo con `Promise.allSettled`; si uno
+falla, el panel sigue mostrando el resto y avisa qué servicio no respondió. El
+botón «Actualizar» vuelve a consultar todo sin recargar la página. El flujo
+completo y las pruebas ejecutadas se documentan en
+[`docs/flujo-integracion.md`](../docs/flujo-integracion.md).
+
+La integración corrigió una condición de carrera: programación, viajes y detalle
+cargan primero los catálogos de conductores/vehículos/rutas y después el
+listado, de modo que los nombres aparecen resueltos desde la primera pintada.
+
 ## Estado del proyecto
 
 - **Día 1:** estructura del proyecto, estilos base, capa de acceso a la API y
@@ -185,3 +208,6 @@ del backend se muestran al usuario.
   reprogramación, cancelación y badges de estado.
 - **Día 13:** frontend de viajes: listado filtrable y detalle con acciones,
   novedades e historial de seguimiento.
+- **Día 14:** panel con contadores en vivo, salidas activas y tolerancia a fallos
+  parciales; integración de programación → viajes → detalle con catálogos
+  cargados antes de pintar las tablas.

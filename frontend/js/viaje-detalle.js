@@ -91,7 +91,10 @@ async function initDetalle() {
   dom.cambioEstadoForm.addEventListener("submit", aplicarEstado);
   dom.novedadForm.addEventListener("submit", guardarNovedad);
 
-  await Promise.all([cargarCatalogos(), cargarDetalle()]);
+  // Cargar los catálogos antes del detalle evita mostrar solo IDs si el viaje
+  // responde más rápido que los servicios de conductores y vehículos.
+  await cargarCatalogos();
+  await cargarDetalle();
 }
 
 async function cargarCatalogos() {

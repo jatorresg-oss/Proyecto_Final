@@ -102,15 +102,22 @@ async function initProgramacion() {
     }
   });
 
-  await Promise.all([cargarCatalogos(), cargarProgramaciones()]);
+  // Los catálogos deben estar cargados antes de pintar la tabla: si no, las
+  // filas mostrarían "Conductor #1" en lugar de los nombres.
+  await cargarCatalogos();
+  await cargarProgramaciones();
 }
 
-/** Carga en paralelo los tres catálogos necesarios para los selects. */
+/**
+ * Carga en paralelo los tres catálogos necesarios para los selects.
+ * Se consultan todos los registros para poder mostrar los nombres en la tabla;
+ * los selects solo ofrecen los que están disponibles.
+ */
 async function cargarCatalogos() {
   try {
     const [conductores, vehiculos, rutas] = await Promise.all([
-      Api.conductores.listar({ estado: "disponible" }),
-      Api.vehiculos.listar({ estado: "disponible" }),
+      Api.conductores.listar(),
+      Api.vehiculos.listar(),
       Api.rutas.listar(),
     ]);
 
@@ -126,13 +133,13 @@ async function cargarCatalogos() {
 
     llenarSelect(
       dom.form.elements["conductor_id"],
-      catalogos.conductores.values(),
+      Array.from(catalogos.conductores.values()).filter((item) => item.estado === "disponible"),
       etiquetaConductor,
       "No hay conductores disponibles"
     );
     llenarSelect(
       dom.form.elements["vehiculo_id"],
-      catalogos.vehiculos.values(),
+      Array.from(catalogos.vehiculos.values()).filter((item) => item.estado === "disponible"),
       etiquetaVehiculo,
       "No hay vehículos disponibles"
     );
