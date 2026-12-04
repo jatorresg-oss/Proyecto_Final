@@ -164,11 +164,11 @@ Página `pages/programacion.html` + `js/programacion.js`:
 
 | Método | Ruta | Regla |
 |---|---|---|
-| POST | `/viajes/{id}/iniciar` | `programado` → `en_transito`; 409 si está cancelado |
-| PATCH | `/viajes/{id}/estado` | Transición dentro del ENUM |
+| POST | `/viajes/{id}/iniciar` | `programado`/`retrasado` → `en_transito`; 409 si está cancelado o finalizado |
+| PATCH | `/viajes/{id}/estado` | Transición dentro del ENUM; pasar a `en_transito` registra el inicio |
 | POST | `/viajes/{id}/novedades` | Inserta seguimiento y actualiza el estado actual |
 | POST | `/viajes/{id}/finalizar` | Solo si fue iniciado; 409 en caso contrario |
-| GET | `/viajes/{id}/seguimiento` | Historial de novedades y estados |
+| GET | `/viajes/{id}/historial` | Programación + historial de novedades y estados |
 
 ## 7. Criterios de aceptación del Día 10
 
@@ -247,4 +247,5 @@ token ausente (401) y filtro por estado cancelado (200).
 - [x] Escrituras agrupadas en transacciones y errores con
       `{ "message": "..." }` (400/401/404/409/422/500).
 - [x] `README.md` y `endpoints.http` de ms-viajes documentan las operaciones.
-      El historial `GET /viajes/{id}/seguimiento` y su pantalla quedan para el Día 13.
+      El historial `GET /viajes/{id}/historial` y su pantalla se completaron en el
+      Día 13.

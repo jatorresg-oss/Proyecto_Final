@@ -108,3 +108,6 @@ proyecto. Este microservicio vive en `backend/ms-auth/` dentro del repositorio �
   endpoint de salud.
 - **Día 2:** base única `logitrans`, modelo ajustado y datos de prueba.
 - **Día 3:** login, logout, `/validate` y middleware de token en los 5 servicios.
+- **Día 15:** manejador JSON de errores (`json_errors.php`) para 400/404/405/500
+  con `{ "message": "..." }`, CORS con preflight `OPTIONS` y ruta inexistente
+  como 404; eliminada la fuga de SQL en la búsqueda de usuarios.

@@ -19,7 +19,6 @@ class UsuariosRepository
         } catch (QueryException $ex) {
             return $this->json($response, [
                 'message' => 'No fue posible consultar la base de datos logitrans.',
-                'error' => $ex->getMessage(),
             ], 500);
         }
     }

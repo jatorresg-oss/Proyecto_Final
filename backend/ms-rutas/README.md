@@ -203,3 +203,6 @@ HTTP a otros microservicios) para validar las referencias lógicas.
   `docs/contrato-programacion.md`.
 - **Día 10:** programación de viajes: filtros, detalle, alta, reprogramación,
   cancelación y validación de disponibilidad en backend.
+- **Día 15:** manejador JSON de errores (`json_errors.php`) para 400/404/405/500
+  con `{ "message": "..." }` y CORS con preflight `OPTIONS` y 404 en rutas
+  inexistentes.

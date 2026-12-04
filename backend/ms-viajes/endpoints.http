@@ -23,7 +23,7 @@ GET {{host}}/viajes
 Authorization: Bearer {{token}}
 
 ### Viajes filtrados (los 5 filtros son opcionales)
-GET {{host}}/viajes?estado=programado&fecha=2026-11-20
+GET {{host}}/viajes?estado=programado&fecha=2026-12-05
 Authorization: Bearer {{token}}
 
 ### Detalle de un viaje (404 si no existe)
@@ -91,8 +91,8 @@ Content-Type: application/json
 
 {}
 
-### Iniciar un viaje cancelado -> 409
-POST {{host}}/viajes/999/iniciar
+### Iniciar un viaje cancelado (id 5 del seed) -> 409
+POST {{host}}/viajes/5/iniciar
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -107,7 +107,7 @@ GET {{host}}/seguimientos?programacion_viaje_id=2&estado=en_transito
 Authorization: Bearer {{token}}
 
 ### Seguimientos filtrados por fecha
-GET {{host}}/seguimientos?fecha=2026-11-19
+GET {{host}}/seguimientos?fecha=2026-12-06
 Authorization: Bearer {{token}}
 
 ### Sin token -> 401

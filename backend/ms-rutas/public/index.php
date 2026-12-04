@@ -17,7 +17,11 @@ require __DIR__ . '/../app/global/database_config.php';
 $app = AppFactory::create();
 
 $app->addBodyParsingMiddleware();
-$app->addErrorMiddleware(true, true, true);
+
+// Los detalles técnicos se registran en el log; al cliente solo va { "message" }.
+$errorMiddleware = $app->addErrorMiddleware(false, true, true);
+$jsonErrors = require __DIR__ . '/../app/Middlewares/json_errors.php';
+$jsonErrors($errorMiddleware, $app);
 
 $cors = require __DIR__ . '/../app/Middlewares/cors.php';
 $cors($app);

@@ -169,21 +169,21 @@ Authorization: Bearer {{token}}
 ### Contrato completo: docs/contrato-programacion.md en la raíz del repositorio.
 ### ---------------------------------------------------------------------------
 
-@fecha = 2026-11-28
-@llegada = 2026-11-29
-@reprograma = 2026-11-30
-@llegadaReprograma = 2026-12-01
+@fecha = 2026-12-15
+@llegada = 2026-12-16
+@reprograma = 2026-12-17
+@llegadaReprograma = 2026-12-18
 
 ### Listado general de programaciones -> 200
 GET {{host}}/programaciones
 Authorization: Bearer {{token}}
 
 ### Listado filtrado (conductor + fecha) -> 200
-GET {{host}}/programaciones?conductor_id=1&fecha=2026-11-20
+GET {{host}}/programaciones?conductor_id=1&fecha=2026-12-05
 Authorization: Bearer {{token}}
 
 ### Todos los filtros a la vez -> 200
-GET {{host}}/programaciones?conductor_id=1&vehiculo_id=1&ruta_id=1&estado=programado&fecha=2026-11-20
+GET {{host}}/programaciones?conductor_id=1&vehiculo_id=1&ruta_id=1&estado=programado&fecha=2026-12-05
 Authorization: Bearer {{token}}
 
 ### Detalle de una programación -> 200
@@ -281,7 +281,7 @@ Content-Type: application/json
   "conductor_id": 1,
   "vehiculo_id": 1,
   "ruta_id": 1,
-  "fecha_salida": "2026-11-26",
+  "fecha_salida": "2026-12-01",
   "hora_salida": "08:00",
   "fecha_estimada_llegada": "{{llegada}}"
 }
@@ -297,7 +297,7 @@ Content-Type: application/json
   "ruta_id": 1,
   "fecha_salida": "{{fecha}}",
   "hora_salida": "08:00",
-  "fecha_estimada_llegada": "2026-11-27"
+  "fecha_estimada_llegada": "2026-12-14"
 }
 
 ### Hora inválida -> 422

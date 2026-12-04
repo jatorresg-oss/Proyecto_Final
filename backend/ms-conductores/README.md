@@ -131,3 +131,6 @@ repositorio único.
 - **Día 2:** base única `logitrans`, modelo ajustado y datos de prueba.
 - **Día 3:** middleware de token compartido por los 5 microservicios.
 - **Día 4:** CRUD, búsquedas, cambio de estado y validaciones de conductores.
+- **Día 15:** manejador JSON de errores (`json_errors.php`) para 400/404/405/500
+  con `{ "message": "..." }` y CORS con preflight `OPTIONS` y 404 en rutas
+  inexistentes.

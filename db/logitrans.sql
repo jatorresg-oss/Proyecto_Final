@@ -153,8 +153,19 @@ CREATE TABLE seguimientos_viajes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
---  Datos de prueba
+--  Datos de demostración
+--
+--  Cubren todos los estados del sistema y usan fechas futuras (diciembre de
+--  2026) para que la programación, el panel y los filtros tengan información
+--  útil desde la primera ejecución.
+--
 --  Contraseñas: admin123 / logistica123  (bcrypt, password_hash)
+--  Usuarios:    2
+--  Conductores: 4 (disponible, en_ruta x2, inactivo)
+--  Vehículos:   5 (disponible, en_ruta x2, mantenimiento, inactivo)
+--  Rutas:       5
+--  Viajes:      5 (programado, en_transito, retrasado, finalizado, cancelado)
+--  Seguim.:     7 novedades repartidas entre los viajes anteriores
 -- =====================================================================
 
 INSERT INTO usuarios (nombre, correo, usuario, contrasena, rol, sesion_activa, estado, created_at, updated_at) VALUES
@@ -168,21 +179,40 @@ INSERT INTO usuarios (nombre, correo, usuario, contrasena, rol, sesion_activa, e
 INSERT INTO conductores (nombres, apellidos, documento, telefono, correo, numero_licencia, categoria_licencia, fecha_vencimiento_licencia, estado, created_at, updated_at) VALUES
 ('Carlos Andrés', 'Ramírez', '10234567', '3001234567', 'carlos.ramirez@logitrans.com', 'LIC-10234567', 'C2', '2028-05-30', 'disponible', NOW(), NOW()),
 ('María Fernanda', 'Gómez', '10987654', '3109876543', 'maria.gomez@logitrans.com', 'LIC-10987654', 'C3', '2027-11-15', 'en_ruta', NOW(), NOW()),
-('Jorge Eliécer', 'Torres', '79543210', '3205557788', 'jorge.torres@logitrans.com', 'LIC-79543210', 'C2', '2029-02-10', 'inactivo', NOW(), NOW());
+('Jorge Eliécer', 'Torres', '79543210', '3205557788', 'jorge.torres@logitrans.com', 'LIC-79543210', 'C2', '2029-02-10', 'inactivo', NOW(), NOW()),
+('Andrés Felipe', 'Cárdenas', '1011223344', '3154448899', 'andres.cardenas@logitrans.com', 'LIC-1011223344', 'C3', '2030-01-20', 'en_ruta', NOW(), NOW());
 
 INSERT INTO vehiculos (placa, tipo_vehiculo, capacidad_carga, modelo, marca, estado, created_at, updated_at) VALUES
 ('ABC123', 'Camión', 12.50, '2020', 'Chevrolet', 'disponible', NOW(), NOW()),
 ('XYZ789', 'Tractomula', 30.00, '2019', 'Kenworth', 'en_ruta', NOW(), NOW()),
-('KLM456', 'Furgón', 3.50, '2021', 'Renault', 'mantenimiento', NOW(), NOW());
+('KLM456', 'Furgón', 3.50, '2021', 'Renault', 'mantenimiento', NOW(), NOW()),
+('QRS890', 'Camioneta', 2.00, '2023', 'Toyota', 'en_ruta', NOW(), NOW()),
+('TUV123', 'Camión', 18.00, '2018', 'Volvo', 'inactivo', NOW(), NOW());
 
 INSERT INTO rutas (ciudad_origen, ciudad_destino, distancia, tiempo_estimado, observaciones, created_at, updated_at) VALUES
 ('Bogotá', 'Medellín', 415.00, '8 horas', 'Ruta por la autopista Medellín', NOW(), NOW()),
 ('Medellín', 'Cali', 420.00, '9 horas', NULL, NOW(), NOW()),
-('Bogotá', 'Barranquilla', 1000.00, '18 horas', 'Ruta con peajes', NOW(), NOW());
+('Bogotá', 'Barranquilla', 1000.00, '18 horas', 'Ruta con peajes', NOW(), NOW()),
+('Cali', 'Bogotá', 460.00, '10 horas', 'Regreso por el eje cafetero', NOW(), NOW()),
+('Bucaramanga', 'Bogotá', 390.00, '7 horas', 'Salida por la autopista Norte', NOW(), NOW());
 
+-- Viaje 1: aún no inicia (programado).
+-- Viaje 2: en tránsito y con seguimiento.
+-- Viaje 3: iniciado y luego retrasado.
+-- Viaje 4: ciclo completo hasta finalizado.
+-- Viaje 5: cancelado antes de la salida.
 INSERT INTO programaciones_viajes (conductor_id, vehiculo_id, ruta_id, fecha_salida, hora_salida, fecha_estimada_llegada, observaciones, estado, created_at, updated_at) VALUES
-(1, 1, 1, '2026-11-20', '06:00:00', '2026-11-20', 'Salida puntual desde el centro de carga', 'programado', NOW(), NOW()),
-(2, 2, 3, '2026-11-19', '04:30:00', '2026-11-19', 'Carga pesada, verificar documentación', 'en_transito', NOW(), NOW());
+(1, 1, 1, '2026-12-05', '06:00:00', '2026-12-05', 'Salida puntual desde el centro de carga', 'programado', NOW(), NOW()),
+(2, 2, 3, '2026-12-06', '04:30:00', '2026-12-07', 'Carga pesada, verificar documentación', 'en_transito', NOW(), NOW()),
+(4, 4, 4, '2026-12-07', '05:00:00', '2026-12-07', 'Retraso por bloqueo en la vía', 'retrasado', NOW(), NOW()),
+(1, 1, 2, '2026-12-10', '07:00:00', '2026-12-10', 'Viaje de demostración completado', 'finalizado', NOW(), NOW()),
+(4, 4, 5, '2026-12-12', '08:00:00', '2026-12-12', 'Cancelado por el cliente antes de la salida', 'cancelado', NOW(), NOW());
 
 INSERT INTO seguimientos_viajes (programacion_viaje_id, fecha, hora, estado, novedad, created_at, updated_at) VALUES
-(2, '2026-11-19', '05:00:00', 'en_transito', 'Viaje iniciado sin novedades.', NOW(), NOW());
+(2, '2026-12-06', '04:35:00', 'en_transito', 'Viaje iniciado sin novedades.', NOW(), NOW()),
+(3, '2026-12-07', '05:10:00', 'en_transito', 'Viaje iniciado con diez minutos de retraso.', NOW(), NOW()),
+(3, '2026-12-07', '08:45:00', 'retrasado', 'Retraso por bloqueo en la vía; se informó al cliente.', NOW(), NOW()),
+(4, '2026-12-10', '07:05:00', 'en_transito', 'Viaje iniciado puntualmente.', NOW(), NOW()),
+(4, '2026-12-10', '09:30:00', 'retrasado', 'Tránsito lento por obras en la vía.', NOW(), NOW()),
+(4, '2026-12-10', '14:20:00', 'finalizado', 'Entrega completada sin novedades adicionales.', NOW(), NOW()),
+(5, '2026-12-01', '10:00:00', 'cancelado', 'Cancelado por el cliente antes de la salida.', NOW(), NOW());

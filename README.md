@@ -38,12 +38,15 @@ frontend-logistica/
 │  ├─ logitrans.sql              Esquema único + datos de prueba
 │  └─ README.md                  Instrucciones de importación
 ├─ docs/
+│  ├─ endpoints.md               Catálogo centralizado de la API (Día 16)
 │  ├─ contrato-programacion.md   Contrato de la programación (Día 10)
-│  └─ flujo-integracion.md       Flujo end-to-end y pruebas (Día 14)
+│  ├─ flujo-integracion.md       Flujo end-to-end y pruebas (Día 14)
+│  └─ qa-validaciones.md         Matriz PDF → implementación → pruebas (Día 15)
 ├─ scripts/
 │  ├─ start-all.ps1              Levanta frontend y servicios
 │  ├─ health-check.ps1           Verifica /health
-│  └─ import-db.ps1              Importa db/logitrans.sql
+│  ├─ import-db.ps1              Importa db/logitrans.sql
+│  └─ regression.ps1             Regresión HTTP de los 5 servicios (Día 16)
 └─ README.md
 ```
 
@@ -110,9 +113,11 @@ cd frontend;               C:\xampp\php\php.exe -S 127.0.0.1:5501
 | ms-rutas | 8004 | `logitrans` | `GET /health`, CRUD de `/rutas`, búsquedas, tiempos y CRUD de programaciones (alta, filtros, reprogramación y cancelación) |
 | ms-viajes | 8005 | `logitrans` | `GET /health`, `GET /viajes`, `GET /viajes/{id}`, `GET /viajes/{id}/historial`, iniciar, cambio de estado, novedades, finalizar y `GET /seguimientos` con filtros |
 
-Cada servicio documenta su contrato en su propio `README.md` y en
-`endpoints.http`. El contrato de programación de viajes (implementado en el Día
-10 y conectado al frontend en el Día 11) está en
+El catálogo completo, con cuerpos, respuestas y códigos de error, está en
+[`docs/endpoints.md`](docs/endpoints.md). Cada servicio documenta además su
+contrato en su propio `README.md` y en `endpoints.http`. El contrato de
+programación de viajes (implementado en el Día 10 y conectado al frontend en el
+Día 11) está en
 [`docs/contrato-programacion.md`](docs/contrato-programacion.md).
 
 ## Autenticación
@@ -169,6 +174,24 @@ al cargar el panel.
   estado → finalizar), corrección de la carga de catálogos y panel operativo con
   contadores de los cinco servicios, salidas activas y accesos directos al
   detalle. Ver [`docs/flujo-integracion.md`](docs/flujo-integracion.md).
+- **Día 15:** QA de las validaciones del PDF, contrato JSON de errores (404/405/
+  400/500), corrección del inicio por `PATCH /estado`, eliminación de la fuga de
+  SQL y actualización de `README.md` y `endpoints.http`. Ver
+  [`docs/qa-validaciones.md`](docs/qa-validaciones.md).
+- **Día 16:** catálogo centralizado [`docs/endpoints.md`](docs/endpoints.md),
+  seeds de demostración con los cinco estados de viaje y regresión HTTP
+  automatizada (`scripts/regression.ps1`, 112 comprobaciones, 0 fallos).
+
+## Pruebas
+
+```powershell
+# Con los 5 servicios y el frontend levantados:
+powershell -ExecutionPolicy Bypass -File scripts\regression.ps1
+```
+
+El script verifica salud, autenticación, validaciones, CRUD, programación,
+viajes, protección de referencias, errores JSON y logout. Crea datos temporales
+con un sufijo único y los elimina al terminar (`-KeepData` los conserva).
 
 ## Requisitos de entrega
 

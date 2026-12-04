@@ -112,12 +112,26 @@ class ViajesController
 
         $this->assertTransicion($programacion->estado, $estado);
 
-        if ($estado === 'finalizado') {
-            $this->assertIniciado($id);
-        }
-
         if ($estado === $programacion->estado) {
             return $programacion;
+        }
+
+        // Pasar a "en_transito" equivale a iniciar el viaje: se deja el
+        // seguimiento para que después se pueda finalizar (si no, quedaría un
+        // viaje en tránsito sin evidencia de inicio y /finalizar daría 409).
+        if ($estado === 'en_transito') {
+            return Capsule::transaction(function () use ($programacion) {
+                $programacion->estado = 'en_transito';
+                $programacion->save();
+
+                $this->registrar($programacion, 'en_transito', 'Viaje iniciado.');
+
+                return $programacion->fresh() ?? $programacion;
+            });
+        }
+
+        if ($estado === 'finalizado') {
+            $this->assertIniciado($id);
         }
 
         $programacion->estado = $estado;

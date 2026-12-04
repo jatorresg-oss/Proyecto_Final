@@ -211,3 +211,26 @@ listado, de modo que los nombres aparecen resueltos desde la primera pintada.
 - **Día 14:** panel con contadores en vivo, salidas activas y tolerancia a fallos
   parciales; integración de programación → viajes → detalle con catálogos
   cargados antes de pintar las tablas.
+- **Día 15:** QA visual de todos los módulos contra las validaciones del PDF;
+  mensajes de error del contrato JSON (`{ "message": "..." }`) mostrados al
+  usuario y ajustes de textos/badges. Matriz de verificación en
+  [`docs/qa-validaciones.md`](../docs/qa-validaciones.md).
+- **Día 16:** verificación de regresión del frontend junto al script
+  [`scripts/regression.ps1`](../scripts/regression.ps1) (112 comprobaciones) y
+  catálogo de endpoints en [`docs/endpoints.md`](../docs/endpoints.md).
+
+## Pruebas y QA
+
+La regresión HTTP cubre los cinco servicios y el flujo completo
+(login → programar → iniciar → novedad → estado → finalizar). Se ejecuta con los
+servicios y el frontend levantados:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\regression.ps1
+```
+
+El resultado esperado es `112 correctas, 0 fallidas`. El detalle de qué se
+verifica (validaciones del PDF, códigos 400/401/404/409/422, contrato JSON de
+errores y CORS) está en
+[`docs/qa-validaciones.md`](../docs/qa-validaciones.md); el catálogo completo de
+la API, en [`docs/endpoints.md`](../docs/endpoints.md).

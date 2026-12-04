@@ -114,8 +114,10 @@ Content-Type: application/json
   ejemplo, varias novedades seguidas en `retrasado`).
 - Iniciar y finalizar también dejan su fila de seguimiento (`Viaje iniciado.` /
   `Viaje finalizado.`, o el texto enviado en `novedad`).
-- `PATCH /estado` solo cambia la columna `estado`; para dejar constancia en el
-  historial use `POST /novedades`.
+- `PATCH /estado` cambia la columna `estado`; si la transición es a
+  `en_transito`, registra automáticamente `Viaje iniciado.` en el historial
+  (equivale a `POST /iniciar`). Las demás transiciones no agregan novedades:
+  para dejar constancia use `POST /novedades`.
 - Errores con `{ "message": "..." }`: `400` cuerpo inválido, `401` token,
   `404` programación inexistente, `409` transición no permitida, `422` estado o
   novedad inválidos, `500` base de datos.
@@ -149,3 +151,7 @@ responden `500` con `{ "message": "..." }`, sin exponer detalles SQL.
   transiciones validadas y registro en `seguimientos_viajes`.
 - **Día 13:** historial por viaje (`GET /viajes/{id}/historial`), filtros en
   `/seguimientos` y pantalla de detalle en el frontend.
+- **Día 15:** manejador JSON de errores (`json_errors.php`) para 400/404/405/500
+  con `{ "message": "..." }`, CORS con preflight `OPTIONS` y 404 en rutas
+  inexistentes; `PATCH /viajes/{id}/estado` hacia `en_transito` registra el
+  inicio igual que `POST /viajes/{id}/iniciar`.

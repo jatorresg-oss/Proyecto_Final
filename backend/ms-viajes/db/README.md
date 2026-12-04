@@ -1,11 +1,20 @@
 # Base de datos
 
-Este microservicio trabaja con la base **logitrans**. Las bases de datos son
-entregadas como insumo del ejercicio y no se versionan en el repositorio.
+Este microservicio trabaja con la base **logitrans**, compartida por los cinco
+servicios del proyecto. El esquema y los datos de prueba sí están versionados en
+`db/logitrans.sql` (raíz del repositorio).
 
 ## Importación
 
-1. Abrir phpMyAdmin o la consola de MySQL.
-2. Importar el volcado correspondiente a `logitrans`.
-3. Verificar que las tablas coincidan con los modelos de `app/Models`.
-4. Copiar `.env.example` a `.env` y ajustar las credenciales si es necesario.
+Desde la raíz del repositorio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\import-db.ps1
+```
+
+También se puede importar `db/logitrans.sql` desde phpMyAdmin.
+
+1. Verificar que las tablas coincidan con los modelos de `app/Models`.
+2. Copiar `.env.example` a `.env` y ajustar las credenciales si es necesario.
+3. Los listados requieren `Authorization: Bearer <token>`; solo `/health` es
+   público.

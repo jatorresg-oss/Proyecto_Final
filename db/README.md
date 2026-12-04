@@ -54,13 +54,19 @@ Las contraseñas se guardan con `password_hash()` (bcrypt) y se validan con
 
 ## Verificar la conexión
 
-Cada servicio expone un listado de su tabla principal:
+`/health` es público, pero los listados requieren el token Bearer. Primero se
+obtiene el token en ms-auth y luego se consulta cada tabla:
 
 ```powershell
-Invoke-WebRequest http://127.0.0.1:8001/usuarios       -UseBasicParsing   # ms-auth
-Invoke-WebRequest http://127.0.0.1:8002/conductores    -UseBasicParsing   # ms-conductores
-Invoke-WebRequest http://127.0.0.1:8003/vehiculos      -UseBasicParsing   # ms-vehiculos
-Invoke-WebRequest http://127.0.0.1:8004/rutas          -UseBasicParsing   # ms-rutas
-Invoke-WebRequest http://127.0.0.1:8004/programaciones -UseBasicParsing   # ms-rutas
-Invoke-WebRequest http://127.0.0.1:8005/seguimientos   -UseBasicParsing   # ms-viajes
+$login = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/login `
+    -ContentType 'application/json' `
+    -Body '{"usuario":"admin","password":"admin123"}'
+$headers = @{ Authorization = "Bearer $($login.token)" }
+
+Invoke-RestMethod http://127.0.0.1:8001/usuarios       -Headers $headers   # ms-auth
+Invoke-RestMethod http://127.0.0.1:8002/conductores    -Headers $headers   # ms-conductores
+Invoke-RestMethod http://127.0.0.1:8003/vehiculos      -Headers $headers   # ms-vehiculos
+Invoke-RestMethod http://127.0.0.1:8004/rutas          -Headers $headers   # ms-rutas
+Invoke-RestMethod http://127.0.0.1:8004/programaciones -Headers $headers   # ms-rutas
+Invoke-RestMethod http://127.0.0.1:8005/seguimientos   -Headers $headers   # ms-viajes
 ```
