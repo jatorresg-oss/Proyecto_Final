@@ -24,8 +24,8 @@ powershell -ExecutionPolicy Bypass -File scripts\regression.ps1
 
 | Métrica | Resultado |
 |---|---|
-| Comprobaciones ejecutadas | **112** |
-| Correctas | **112** |
+| Comprobaciones ejecutadas | **121** |
+| Correctas | **121** |
 | Fallidas | **0** |
 | Código de salida | **0** |
 | Datos temporales | Eliminados al finalizar |
@@ -34,7 +34,7 @@ Salida final:
 
 ```
 =========================================================
- Resultado: 112 correctas, 0 fallidas
+ Resultado: 121 correctas, 0 fallidas
 =========================================================
 Regresion completada sin fallos.
 ```

@@ -3,6 +3,9 @@
  * Consume ms-viajes (8005) para las programaciones y sus propios servicios a
  * los catálogos de conductores, vehículos y rutas. Los datos de la API siempre
  * se insertan como texto, nunca como HTML.
+ *
+ * Este listado solo permite consultar y abrir el detalle del viaje. Las
+ * acciones de reprogramar y eliminar viven únicamente en viaje-detalle.html.
  */
 
 const ESTADOS_VIAJE = {
@@ -81,6 +84,42 @@ async function cargarCatalogos() {
   catalogos.conductores = new Map(listas[0].map((item) => [Number(item.id), item]));
   catalogos.vehiculos = new Map(listas[1].map((item) => [Number(item.id), item]));
   catalogos.rutas = new Map(listas[2].map((item) => [Number(item.id), item]));
+
+  llenarSelectFiltro(
+    dom.filtros.elements["conductor_id"],
+    listas[0],
+    etiquetaConductor,
+    "Todos los conductores"
+  );
+  llenarSelectFiltro(
+    dom.filtros.elements["vehiculo_id"],
+    listas[1],
+    etiquetaVehiculo,
+    "Todos los vehículos"
+  );
+  llenarSelectFiltro(
+    dom.filtros.elements["ruta_id"],
+    listas[2],
+    etiquetaRuta,
+    "Todas las rutas"
+  );
+}
+
+/** Llena un select de filtros conservando una opción inicial "todos". */
+function llenarSelectFiltro(select, items, etiqueta, textoInicial) {
+  select.textContent = "";
+
+  const inicial = document.createElement("option");
+  inicial.value = "";
+  inicial.textContent = textoInicial;
+  select.appendChild(inicial);
+
+  Array.from(items).forEach((item) => {
+    const option = document.createElement("option");
+    option.value = String(item.id);
+    option.textContent = etiqueta(item);
+    select.appendChild(option);
+  });
 }
 
 async function cargarViajes(limpiarMensajeAlCargar = true) {
@@ -177,4 +216,17 @@ function nombreRuta(id) {
   return ruta
     ? `${ruta.ciudad_origen || "?"} → ${ruta.ciudad_destino || "?"}`
     : `Ruta #${id || "?"}`;
+}
+
+/* Etiquetas para las listas de filtros (reciben el registro completo). */
+function etiquetaConductor(conductor) {
+  return `${conductor.nombres || ""} ${conductor.apellidos || ""}`.trim() || `Conductor #${conductor.id}`;
+}
+
+function etiquetaVehiculo(vehiculo) {
+  return `${vehiculo.placa || `Vehículo #${vehiculo.id}`}${vehiculo.tipo_vehiculo ? ` · ${vehiculo.tipo_vehiculo}` : ""}`;
+}
+
+function etiquetaRuta(ruta) {
+  return `${ruta.ciudad_origen || "?"} → ${ruta.ciudad_destino || "?"}`;
 }

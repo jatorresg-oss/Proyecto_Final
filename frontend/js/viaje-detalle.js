@@ -66,6 +66,9 @@ async function initDetalle() {
     novedadForm: document.forms["novedadForm"],
     novedad: document.getElementById("novedad"),
     novedadEstado: document.getElementById("novedadEstado"),
+    terminalPanel: document.getElementById("terminalPanel"),
+    reprogramarBtn: document.getElementById("reprogramarBtn"),
+    eliminarBtn: document.getElementById("eliminarBtn"),
     historialCount: document.getElementById("historialCount"),
     historialBody: document.getElementById("historialBody"),
   };
@@ -90,6 +93,7 @@ async function initDetalle() {
   dom.cancelarBtn.addEventListener("click", () => ejecutarAccion("cancelar"));
   dom.cambioEstadoForm.addEventListener("submit", aplicarEstado);
   dom.novedadForm.addEventListener("submit", guardarNovedad);
+  dom.eliminarBtn.addEventListener("click", () => eliminarViaje(idViaje));
 
   // Cargar los catálogos antes del detalle evita mostrar solo IDs si el viaje
   // responde más rápido que los servicios de conductores y vehículos.
@@ -170,6 +174,11 @@ function renderDetalle(viaje) {
   dom.accionesPanel.hidden = terminal;
   dom.cambioEstadoForm.hidden = terminal;
   dom.novedadPanel.hidden = terminal;
+  dom.terminalPanel.hidden = !terminal;
+
+  if (terminal) {
+    dom.reprogramarBtn.href = `programacion.html?reprogramar=${encodeURIComponent(viaje.id)}`;
+  }
 
   // "finalizado" solo se ofrece si ya existe un seguimiento "en_transito".
   const opciones = permitidas.filter((item) => item !== "finalizado" || iniciado);
@@ -321,6 +330,35 @@ async function guardarNovedad(event) {
     await cargarDetalle(false);
   } catch (error) {
     UI.mostrarMensaje(dom.pageMessage, error.message || "No fue posible registrar la novedad.", "error");
+  }
+}
+
+/**
+ * Elimina el viaje cerrado con todo su historial y vuelve al listado.
+ * El backend solo permite borrar viajes finalizados o cancelados.
+ */
+async function eliminarViaje(id) {
+  const aviso =
+    `¿Eliminar definitivamente el viaje #${id}?\n\n` +
+    "También se borrarán sus novedades e historial de seguimiento. " +
+    "Esta acción no se puede deshacer.";
+
+  if (!UI.confirmar(aviso)) {
+    return;
+  }
+
+  dom.eliminarBtn.disabled = true;
+
+  try {
+    await Api.programaciones.eliminar(id);
+    window.location.href = "viajes.html";
+  } catch (error) {
+    dom.eliminarBtn.disabled = false;
+    UI.mostrarMensaje(
+      dom.pageMessage,
+      error.message || "No fue posible eliminar el viaje.",
+      "error"
+    );
   }
 }
 

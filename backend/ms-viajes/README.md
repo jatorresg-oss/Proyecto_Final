@@ -4,7 +4,7 @@ Microservicio de viajes, estados y seguimiento del sistema **LogiTrans Express**
 
 ## Stack
 
-- PHP 8+
+- PHP 8.0+
 - Slim Framework 4
 - Eloquent ORM (`illuminate/database`)
 - MySQL / MariaDB

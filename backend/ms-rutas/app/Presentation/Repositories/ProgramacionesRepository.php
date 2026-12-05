@@ -58,6 +58,14 @@ class ProgramacionesRepository
         });
     }
 
+    /** DELETE /programaciones/{id} (solo viajes finalizados o cancelados). */
+    public function destroy(Request $request, Response $response, array $args): Response
+    {
+        return $this->run($response, function () use ($args) {
+            return (new ProgramacionesController())->destroy((int) ($args['id'] ?? 0));
+        });
+    }
+
     /** Ejecuta la acción y convierte las excepciones en respuestas JSON. */
     private function run(Response $response, callable $action, int $okStatus = 200): Response
     {

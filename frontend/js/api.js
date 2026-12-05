@@ -182,6 +182,9 @@ const Api = {
         body: { estado: "cancelado" },
       });
     },
+    eliminar(id) {
+      return apiRequest(API.rutas, `/programaciones/${id}`, { method: "DELETE" });
+    },
   },
 
   /** Viajes, estados y seguimiento (Día 13): los gestiona ms-viajes, puerto 8005. */

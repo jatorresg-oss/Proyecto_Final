@@ -156,9 +156,13 @@ con máximo 2 decimales (422).
 | POST | `/programaciones` | Programar (`201`, siempre nace `programado`) |
 | PUT | `/programaciones/{id}` | Reprogramar todos los campos editables |
 | PATCH | `/programaciones/{id}` | Reprogramación parcial o cancelación |
+| DELETE | `/programaciones/{id}` | Eliminar un viaje `finalizado`/`cancelado` con su historial |
 
-No existe `DELETE /programaciones/{id}`: se cancela con
-`PATCH { "estado": "cancelado" }` para conservar el historial.
+`DELETE` devuelve `200` con `{ message, id, seguimientos_eliminados }` y borra
+primero los `seguimientos_viajes` en una transacción. Un viaje activo responde
+`409`: debe cancelarse antes. Para reprogramar un viaje cerrado se crea una
+nueva programación con `POST /programaciones` (mismos conductor, vehículo y
+ruta), conservando el viaje original como historial.
 
 Validaciones destacadas:
 

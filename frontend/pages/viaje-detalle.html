@@ -6,23 +6,28 @@
   <title>LogiTrans Express | Detalle de viaje</title>
   <link rel="stylesheet" href="../css/styles.css" />
 </head>
-<body>
+<body class="module-viajes">
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">LT</span>
-      <span>LogiTrans Express</span>
-      <nav class="topnav" aria-label="Navegación principal">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">LT</span>
+        <span class="brand-text">
+          <span class="brand-name">LogiTrans Express</span>
+          <span class="brand-tagline">Logística de Transporte</span>
+        </span>
+        <nav class="topnav" aria-label="Navegación principal">
         <a href="dashboard.html">Panel</a>
         <a href="conductores.html">Conductores</a>
         <a href="vehiculos.html">Vehículos</a>
         <a href="rutas.html">Rutas</a>
         <a href="programacion.html">Programación</a>
         <a href="viajes.html" class="active">Viajes</a>
-      </nav>
-    </div>
-    <div class="topbar-user">
+        </nav>
+      </div>
+      <div class="topbar-user">
       <span id="userName">—</span>
       <button id="logoutBtn" type="button" class="btn-ghost">Cerrar sesión</button>
+      </div>
     </div>
   </header>
 
@@ -70,6 +75,15 @@
           <button type="submit" class="btn-small btn-ghost">Aplicar estado</button>
         </div>
       </form>
+    </section>
+
+    <section id="terminalPanel" class="card" aria-labelledby="terminalTitulo" hidden>
+      <h2 id="terminalTitulo">Viaje cerrado</h2>
+      <p class="muted">Puede crear una nueva programación con el mismo conductor, vehículo y ruta (el viaje actual queda en el historial), o eliminar definitivamente este registro con sus novedades.</p>
+      <div class="actions-row">
+        <a id="reprogramarBtn" class="btn-small btn-primary" href="#">Reprogramar viaje</a>
+        <button id="eliminarBtn" type="button" class="btn-small btn-danger">Eliminar viaje</button>
+      </div>
     </section>
 
     <section id="novedadPanel" class="card" aria-labelledby="novedadesTitulo" hidden>

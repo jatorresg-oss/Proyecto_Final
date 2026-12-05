@@ -21,7 +21,9 @@ frontend/
 │  ├─ viajes.html           Listado de viajes y filtros
 │  └─ viaje-detalle.html    Detalle, novedades e historial del viaje
 ├─ css/
-│  └─ styles.css
+│  └─ styles.css            Tema pixel y estilos compartidos
+├─ fonts/
+│  └─ Minecraft.ttf         Tipografía pixel de marca y títulos
 ├─ js/
 │  ├─ api.js                Servicios, fetch centralizado y contratos por recurso
 │  ├─ auth.js               Manejo del token y de la sesión
@@ -46,6 +48,22 @@ C:\xampp\php\php.exe -S 127.0.0.1:5501
 
 Luego abrir <http://127.0.0.1:5501>. También se puede servir desde Apache
 copiando la carpeta a `C:\xampp\htdocs`.
+
+## Tema visual pixel
+
+La interfaz usa una estética pixel inspirada en `Examen_Prueba`:
+
+- Fuente **Minecraft** (`fonts/Minecraft.ttf`) para marca, títulos, navegación y
+  botones; fuente de sistema para tablas, formularios y textos largos.
+- Un color de acento y un fondo propio por módulo (`module-panel`,
+  `module-conductores`, `module-vehiculos`, `module-rutas`,
+  `module-programacion`, `module-viajes`), aplicados con `body.module-*`.
+- Barra superior y contenido centrados en un contenedor de ancho máximo
+  (`.topbar-inner` y `.container`, 1180 px).
+- Marca «LogiTrans Express» con subtítulo «Logística de Transporte» y distintivo
+  **LT** blanco con letras oscuras.
+- Interlineado ampliado (`--pixel-line`) para evitar solapamientos de la fuente
+  Minecraft.
 
 ## Servicios que consume
 
@@ -132,18 +150,29 @@ errores 409/422 se muestran al usuario.
 Página `pages/programacion.html`, accesible desde la tarjeta «Programación» del
 panel y desde la navegación superior. Usa `GET /programaciones` (filtros
 `conductor_id`, `vehiculo_id`, `ruta_id`, `estado` y `fecha`),
-`GET /programaciones/{id}`, `POST /programaciones`, `PUT /programaciones/{id}` y
-`PATCH /programaciones/{id}` de ms-rutas.
+`GET /programaciones/{id}`, `POST /programaciones`, `PUT /programaciones/{id}`,
+`PATCH /programaciones/{id}` y `DELETE /programaciones/{id}` de ms-rutas.
 
-Los `<select>` se llenan en paralelo con los conductores y vehículos
+Los filtros de conductor, vehículo y ruta son listas de selección que se llenan
+con todos los registros de los catálogos (no solo los disponibles), para cumplir
+la búsqueda por conductor, vehículo y ruta sin escribir IDs. En el formulario,
+los `<select>` se llenan en paralelo con los conductores y vehículos
 `disponibles` y con todas las rutas; muestran como ayuda la licencia y el
 teléfono del conductor, la capacidad del vehículo y la distancia/tiempo de la
 ruta. Al reprogramar se conserva el recurso actual aunque ya no esté disponible
 en el catálogo, para no perder el valor; el backend vuelve a validarlo.
 
 Incluye tabla con badges de los cinco estados, filtros combinables, alta,
-reprogramación y cancelación (solo desde `programado`/`retrasado`). Las reglas
-de validación se repiten en `programacion.js` y en
+reprogramación y cancelación (solo desde `programado`/`retrasado`). En los
+viajes `finalizado`/`cancelado` se ofrecen dos acciones adicionales:
+
+- **Reprogramar:** abre el formulario con el mismo conductor, vehículo y ruta y
+  guarda una **nueva programación** (`POST`), dejando el viaje original como
+  historial.
+- **Eliminar:** borra definitivamente la programación y su historial
+  (`DELETE`); la confirmación advierte que no se puede deshacer.
+
+Las reglas de validación se repiten en `programacion.js` y en
 `ProgramacionesController.php`: campos obligatorios, IDs válidos, fecha de
 salida no anterior a hoy en el alta, llegada no anterior a la salida y hora
 `HH:MM`. Los errores 409/422 del backend se muestran al usuario. El contrato
@@ -158,12 +187,19 @@ Consume ms-viajes (8005): `GET /viajes` (filtros `conductor_id`, `vehiculo_id`,
 `POST /viajes/{id}/iniciar`, `PATCH /viajes/{id}/estado`,
 `POST /viajes/{id}/novedades` y `POST /viajes/{id}/finalizar`.
 
-El listado muestra badges de los cinco estados y un enlace «Ver detalle» por
-viaje. La pantalla de detalle muestra la programación con nombres de
+El listado muestra badges de los cinco estados, filtros con listas de selección
+para conductor, vehículo y ruta, y un único enlace «Ver detalle» por viaje. La
+pantalla de detalle muestra la programación con nombres de
 conductor/vehículo/ruta (tomados de sus microservicios), permite iniciar,
 finalizar o cancelar el viaje, aplicar una transición de estado y registrar
-novedades con cambio de estado opcional. Debajo presenta el historial
+novedades con cambio de estado opcional. Si el viaje está `finalizado` o
+`cancelado`, el detalle ofrece «Reprogramar» (crea una nueva programación con los
+mismos recursos y conserva la original como historial) y «Eliminar» (borra la
+programación y su historial previa confirmación). Debajo presenta el historial
 cronológico con fecha, hora, estado y novedad.
+
+Las acciones de reprogramación y eliminación de viajes cerrados están **solo** en
+el detalle; el listado es de consulta.
 
 Los botones y los `<select>` se ajustan al estado actual: las transiciones
 terminales ocultan las acciones y el formulario de novedades; `finalizado` solo
@@ -216,7 +252,7 @@ listado, de modo que los nombres aparecen resueltos desde la primera pintada.
   usuario y ajustes de textos/badges. Matriz de verificación en
   [`docs/qa-validaciones.md`](../docs/qa-validaciones.md).
 - **Día 16:** verificación de regresión del frontend junto al script
-  [`scripts/regression.ps1`](../scripts/regression.ps1) (112 comprobaciones) y
+  [`scripts/regression.ps1`](../scripts/regression.ps1) (121 comprobaciones) y
   catálogo de endpoints en [`docs/endpoints.md`](../docs/endpoints.md).
 
 ## Pruebas y QA
@@ -229,7 +265,7 @@ servicios y el frontend levantados:
 powershell -ExecutionPolicy Bypass -File scripts\regression.ps1
 ```
 
-El resultado esperado es `112 correctas, 0 fallidas`. El detalle de qué se
+El resultado esperado es `121 correctas, 0 fallidas`. El detalle de qué se
 verifica (validaciones del PDF, códigos 400/401/404/409/422, contrato JSON de
 errores y CORS) está en
 [`docs/qa-validaciones.md`](../docs/qa-validaciones.md); el catálogo completo de

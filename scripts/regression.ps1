@@ -20,6 +20,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'lib.ps1')
+
 $Base = @{
     auth        = 'http://127.0.0.1:8001'
     conductores = 'http://127.0.0.1:8002'
@@ -28,7 +30,8 @@ $Base = @{
     viajes      = 'http://127.0.0.1:8005'
 }
 
-$Mysql = 'C:\xampp\mysql\bin\mysql.exe'
+$Mysql = ''
+try { $Mysql = Resolve-MySqlBin } catch { $Mysql = '' }
 
 $script:Pass = 0
 $script:Fail = 0
@@ -188,8 +191,8 @@ function Test-Contains {
 function Invoke-MySql {
     param([string]$Sql)
 
-    if (-not (Test-Path $Mysql)) {
-        Write-Warning "No se encontro MySQL en $Mysql; los datos de prueba no se limpiaron."
+    if (-not $Mysql -or -not (Test-Path $Mysql)) {
+        Write-Warning "No se encontro el cliente MySQL; los datos de prueba no se limpiaron."
         return
     }
 
@@ -495,6 +498,7 @@ try {
     $fecha12 = $hoy.AddDays(12).ToString('yyyy-MM-dd')
     $fecha13 = $hoy.AddDays(13).ToString('yyyy-MM-dd')
     $fecha14 = $hoy.AddDays(14).ToString('yyyy-MM-dd')
+    $fecha15 = $hoy.AddDays(15).ToString('yyyy-MM-dd')
     $fechaAyer = $hoy.AddDays(-1).ToString('yyyy-MM-dd')
 
     $listaProgramaciones = Invoke-Api -Method GET -Url "$($Base.rutas)/programaciones"
@@ -712,6 +716,46 @@ try {
 
     $viajeInexistente = Invoke-Api -Method GET -Url "$($Base.viajes)/viajes/999999"
     Test-Status -Name 'GET viaje inexistente -> 404' -Response $viajeInexistente -Expected 404
+
+    # -----------------------------------------------------------------
+    # 7b. Eliminacion de viajes cerrados (solo finalizado/cancelado)
+    # -----------------------------------------------------------------
+    Write-Host ''
+    Write-Host '7b. Eliminacion de viajes cerrados' -ForegroundColor Cyan
+
+    $prog5 = Invoke-Api -Method POST -Url "$($Base.rutas)/programaciones" -Body @{
+        conductor_id = $script:Ids.conductor; vehiculo_id = $script:Ids.vehiculo; ruta_id = $script:Ids.ruta
+        fecha_salida = $fecha15; hora_salida = '10:00'; fecha_estimada_llegada = $fecha15
+        observaciones = $script:Values.observaciones
+    }
+    Test-Status -Name 'Programar viaje para probar eliminacion -> 201' -Response $prog5 -Expected 201
+    $script:Ids.programaciones.Add([int] $prog5.Data.id)
+
+    $eliminarActivo = Invoke-Api -Method DELETE -Url "$($Base.rutas)/programaciones/$($prog5.Data.id)"
+    Test-Status -Name 'Eliminar un viaje programado -> 409' -Response $eliminarActivo -Expected 409
+
+    $cancelarProg5 = Invoke-Api -Method PATCH -Url "$($Base.viajes)/viajes/$($prog5.Data.id)/estado" `
+        -Body @{ estado = 'cancelado' }
+    Test-Status -Name 'Cancelar viaje antes de eliminar -> 200' -Response $cancelarProg5 -Expected 200
+
+    $eliminarProg5 = Invoke-Api -Method DELETE -Url "$($Base.rutas)/programaciones/$($prog5.Data.id)"
+    Test-Status -Name 'Eliminar un viaje cancelado -> 200' -Response $eliminarProg5 -Expected 200
+    Write-Check -Name 'La respuesta confirma el id eliminado' `
+        -Ok ($null -ne $eliminarProg5.Data -and [int] $eliminarProg5.Data.id -eq [int] $prog5.Data.id) `
+        -Detail $eliminarProg5.Text
+
+    $eliminarProg5OtraVez = Invoke-Api -Method DELETE -Url "$($Base.rutas)/programaciones/$($prog5.Data.id)"
+    Test-Status -Name 'Eliminar dos veces el mismo viaje -> 404' -Response $eliminarProg5OtraVez -Expected 404
+
+    $eliminarConHistorial = Invoke-Api -Method DELETE -Url "$($Base.rutas)/programaciones/$($prog2.Data.id)"
+    Test-Status -Name 'Eliminar un viaje finalizado con historial -> 200' `
+        -Response $eliminarConHistorial -Expected 200
+    Write-Check -Name 'La eliminacion borra tambien los seguimientos' `
+        -Ok ($null -ne $eliminarConHistorial.Data -and [int] $eliminarConHistorial.Data.seguimientos_eliminados -ge 3) `
+        -Detail $eliminarConHistorial.Text
+
+    $historialBorrado = Invoke-Api -Method GET -Url "$($Base.viajes)/viajes/$($prog2.Data.id)/historial"
+    Test-Status -Name 'El historial del viaje eliminado -> 404' -Response $historialBorrado -Expected 404
 
     # -----------------------------------------------------------------
     # 8. Proteccion de referencias (no borrar recursos con viajes)

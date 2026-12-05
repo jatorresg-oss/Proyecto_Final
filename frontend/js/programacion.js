@@ -14,6 +14,7 @@ const ESTADOS_PROGRAMACION = {
 };
 
 const ESTADOS_EDITABLES = ["programado", "retrasado"];
+const ESTADOS_TERMINALES = ["finalizado", "cancelado"];
 
 const CAMPOS_PROGRAMACION = [
   "conductor_id",
@@ -34,6 +35,9 @@ const catalogos = {
 
 let dom = {};
 let errorCatalogos = false;
+/** Al reprogramar un viaje cerrado se crea una programación nueva (POST). */
+let modoClon = false;
+let idOrigenClon = null;
 
 if (Session.requireAuth()) {
   initProgramacion();
@@ -95,10 +99,14 @@ async function initProgramacion() {
     }
 
     const id = Number(button.dataset.id);
-    if (button.dataset.accion === "reprogramar") {
+    if (button.dataset.accion === "editar") {
       editarProgramacion(id);
+    } else if (button.dataset.accion === "clonar") {
+      clonarProgramacion(id);
     } else if (button.dataset.accion === "cancelar") {
       cancelarProgramacion(id);
+    } else if (button.dataset.accion === "eliminar") {
+      eliminarProgramacion(id);
     }
   });
 
@@ -106,6 +114,15 @@ async function initProgramacion() {
   // filas mostrarían "Conductor #1" en lugar de los nombres.
   await cargarCatalogos();
   await cargarProgramaciones();
+
+  // Enlace "Reprogramar" desde Viajes o el detalle: abre el formulario de
+  // clonación con el conductor, vehículo y ruta del viaje cerrado.
+  const idClonar = Number(
+    new URLSearchParams(window.location.search).get("reprogramar") || 0
+  );
+  if (idClonar > 0) {
+    await clonarProgramacion(idClonar);
+  }
 }
 
 /**
@@ -149,6 +166,27 @@ async function cargarCatalogos() {
       etiquetaRuta,
       "No hay rutas registradas"
     );
+
+    // Filtros de búsqueda: listas de selección con todos los registros, para
+    // cumplir "buscar por conductor/vehículo/ruta" sin escribir IDs.
+    llenarSelectFiltro(
+      dom.filtros.elements["conductor_id"],
+      catalogos.conductores.values(),
+      etiquetaConductor,
+      "Todos los conductores"
+    );
+    llenarSelectFiltro(
+      dom.filtros.elements["vehiculo_id"],
+      catalogos.vehiculos.values(),
+      etiquetaVehiculo,
+      "Todos los vehículos"
+    );
+    llenarSelectFiltro(
+      dom.filtros.elements["ruta_id"],
+      catalogos.rutas.values(),
+      etiquetaRuta,
+      "Todas las rutas"
+    );
   } catch (error) {
     errorCatalogos = true;
     UI.mostrarMensaje(
@@ -179,6 +217,23 @@ function llenarSelect(select, items, etiqueta, mensajeVacio) {
   }
 
   lista.forEach((item) => {
+    const option = document.createElement("option");
+    option.value = String(item.id);
+    option.textContent = etiqueta(item);
+    select.appendChild(option);
+  });
+}
+
+/** Llena un select de filtros conservando una opción inicial "todos". */
+function llenarSelectFiltro(select, items, etiqueta, textoInicial) {
+  select.textContent = "";
+
+  const inicial = document.createElement("option");
+  inicial.value = "";
+  inicial.textContent = textoInicial;
+  select.appendChild(inicial);
+
+  Array.from(items).forEach((item) => {
     const option = document.createElement("option");
     option.value = String(item.id);
     option.textContent = etiqueta(item);
@@ -276,8 +331,11 @@ function renderTabla(programaciones) {
     const acciones = document.createElement("td");
     acciones.className = "acciones";
     if (ESTADOS_EDITABLES.includes(estado)) {
-      acciones.appendChild(UI.botonAccion("Reprogramar", "reprogramar", programacion.id));
+      acciones.appendChild(UI.botonAccion("Reprogramar", "editar", programacion.id));
       acciones.appendChild(UI.botonAccion("Cancelar", "cancelar", programacion.id, "btn-danger"));
+    } else if (ESTADOS_TERMINALES.includes(estado)) {
+      acciones.appendChild(UI.botonAccion("Reprogramar", "clonar", programacion.id));
+      acciones.appendChild(UI.botonAccion("Eliminar", "eliminar", programacion.id, "btn-danger"));
     } else {
       acciones.textContent = "—";
     }
@@ -297,6 +355,8 @@ function abrirNuevo() {
 
   dom.form.reset();
   document.getElementById("programacionId").value = "";
+  modoClon = false;
+  idOrigenClon = null;
   dom.formTitulo.textContent = "Nueva programación";
   dom.guardarBtn.textContent = "Guardar programación";
   dom.form.elements["fecha_salida"].min = UI.hoyISO();
@@ -318,6 +378,8 @@ async function editarProgramacion(id) {
     document.querySelectorAll(selectorActuales).forEach((option) => option.remove());
 
     dom.form.reset();
+    modoClon = false;
+    idOrigenClon = null;
     asegurarOpcionActual(
       dom.form.elements["conductor_id"],
       programacion.conductor_id,
@@ -375,6 +437,79 @@ async function editarProgramacion(id) {
 }
 
 /**
+ * Reprograma un viaje cerrado creando una programación nueva con el mismo
+ * conductor, vehículo y ruta. El registro original se conserva como historial.
+ * Las fechas quedan vacías para que el usuario elija la nueva salida.
+ */
+async function clonarProgramacion(id) {
+  try {
+    const programacion = await Api.programaciones.obtener(id);
+
+    if (!ESTADOS_TERMINALES.includes(programacion.estado)) {
+      // Si todavía es editable, se comporta como una reprogramación normal.
+      await editarProgramacion(id);
+      return;
+    }
+
+    const selectorActuales =
+      "#conductor_id option[data-actual], #vehiculo_id option[data-actual], #ruta_id option[data-actual]";
+    document.querySelectorAll(selectorActuales).forEach((option) => option.remove());
+
+    dom.form.reset();
+    modoClon = true;
+    idOrigenClon = programacion.id;
+
+    asegurarOpcionActual(
+      dom.form.elements["conductor_id"],
+      programacion.conductor_id,
+      catalogos.conductores.get(Number(programacion.conductor_id)),
+      etiquetaConductor,
+      "Conductor"
+    );
+    asegurarOpcionActual(
+      dom.form.elements["vehiculo_id"],
+      programacion.vehiculo_id,
+      catalogos.vehiculos.get(Number(programacion.vehiculo_id)),
+      etiquetaVehiculo,
+      "Vehículo"
+    );
+    asegurarOpcionActual(
+      dom.form.elements["ruta_id"],
+      programacion.ruta_id,
+      catalogos.rutas.get(Number(programacion.ruta_id)),
+      etiquetaRuta,
+      "Ruta"
+    );
+
+    dom.form.elements["conductor_id"].value = String(programacion.conductor_id);
+    dom.form.elements["vehiculo_id"].value = String(programacion.vehiculo_id);
+    dom.form.elements["ruta_id"].value = String(programacion.ruta_id);
+    dom.form.elements["observaciones"].value = programacion.observaciones || "";
+    document.getElementById("programacionId").value = "";
+
+    dom.formTitulo.textContent = `Reprogramar viaje #${programacion.id} (nueva programación)`;
+    dom.guardarBtn.textContent = "Crear nueva programación";
+    dom.form.elements["fecha_salida"].min = UI.hoyISO();
+    actualizarFechaMinimaLlegada();
+    actualizarAyudas();
+    UI.mostrarMensaje(
+      dom.formMessage,
+      `Se conservan conductor, vehículo y ruta del viaje #${programacion.id}. Elija las nuevas fechas; el viaje original queda en el historial.`,
+      "success"
+    );
+    dom.panel.hidden = false;
+    dom.form.elements["fecha_salida"].focus();
+    dom.panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    UI.mostrarMensaje(
+      dom.pageMessage,
+      error.message || "No fue posible preparar la reprogramación.",
+      "error"
+    );
+  }
+}
+
+/**
  * El catálogo solo trae recursos disponibles. Si la programación existente
  * usa otro, se agrega una opción "actual" para no perder el valor al editar.
  */
@@ -425,6 +560,8 @@ function limpiarAyudas() {
 function cerrarFormulario() {
   dom.panel.hidden = true;
   dom.form.reset();
+  modoClon = false;
+  idOrigenClon = null;
   limpiarAyudas();
   UI.limpiarMensaje(dom.formMessage);
 }
@@ -454,6 +591,8 @@ async function guardarProgramacion(event) {
 
   const boton = dom.guardarBtn;
   boton.disabled = true;
+  const eraClon = modoClon;
+  const origen = idOrigenClon;
 
   try {
     if (id) {
@@ -465,7 +604,11 @@ async function guardarProgramacion(event) {
     cerrarFormulario();
     UI.mostrarMensaje(
       dom.pageMessage,
-      id ? "Programación actualizada correctamente." : "Viaje programado correctamente.",
+      eraClon
+        ? `Nueva programación creada a partir del viaje #${origen}. El viaje original se conserva en el historial.`
+        : id
+          ? "Programación actualizada correctamente."
+          : "Viaje programado correctamente.",
       "success"
     );
     await cargarProgramaciones(false);
@@ -493,6 +636,39 @@ async function cancelarProgramacion(id) {
     UI.mostrarMensaje(
       dom.pageMessage,
       error.message || "No fue posible cancelar la programación.",
+      "error"
+    );
+  } finally {
+    await cargarProgramaciones(false);
+  }
+}
+
+/**
+ * Elimina una programación finalizada o cancelada.
+ * El backend borra primero el historial de seguimiento y luego la
+ * programación; la confirmación avisa que la acción no se puede deshacer.
+ */
+async function eliminarProgramacion(id) {
+  const aviso =
+    `¿Eliminar definitivamente la programación #${id}?\n\n` +
+    "También se borrarán sus novedades e historial de seguimiento. " +
+    "Esta acción no se puede deshacer.";
+
+  if (!UI.confirmar(aviso)) {
+    return;
+  }
+
+  try {
+    await Api.programaciones.eliminar(id);
+    UI.mostrarMensaje(
+      dom.pageMessage,
+      `Programación #${id} eliminada junto con su historial.`,
+      "success"
+    );
+  } catch (error) {
+    UI.mostrarMensaje(
+      dom.pageMessage,
+      error.message || "No fue posible eliminar la programación.",
       "error"
     );
   } finally {

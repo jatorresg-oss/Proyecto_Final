@@ -5,7 +5,7 @@ Microservicio de rutas y programación de viajes del sistema **LogiTrans Express
 
 ## Stack
 
-- PHP 8+
+- PHP 8.0+
 - Slim Framework 4
 - Eloquent ORM (`illuminate/database`)
 - MySQL / MariaDB
@@ -127,9 +127,14 @@ esa responsabilidad a `ms-rutas`. Todas las rutas requieren token Bearer.
 | POST | `/programaciones` | Programar un viaje; responde `201` y siempre nace `programado` |
 | PUT | `/programaciones/{id}` | Reprogramar todos los campos editables |
 | PATCH | `/programaciones/{id}` | Reprogramación parcial o cancelación |
+| DELETE | `/programaciones/{id}` | Eliminar un viaje `finalizado`/`cancelado` y su historial |
 
-No se expone `DELETE`: un viaje se cancela con
-`PATCH { "estado": "cancelado" }` para conservar el historial.
+`DELETE` solo aplica a viajes `finalizado` o `cancelado`; un viaje activo debe
+cancelarse primero con `PATCH { "estado": "cancelado" }` (`409`). La eliminación
+borra en una transacción los `seguimientos_viajes` asociados y luego la
+programación, y responde `200` con `{ message, id, seguimientos_eliminados }`.
+Para reprogramar un viaje cerrado conservando su historial, cree una nueva
+programación con `POST /programaciones` reutilizando conductor, vehículo y ruta.
 
 ### Ejemplo de programación
 

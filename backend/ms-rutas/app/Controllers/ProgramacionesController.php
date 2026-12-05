@@ -163,6 +163,41 @@ class ProgramacionesController
     }
 
     /**
+     * Elimina una programación cerrada junto con su historial de seguimiento.
+     *
+     * Solo se permite en estados `finalizado` o `cancelado`: un viaje activo
+     * debe cancelarse primero. Ambas eliminaciones se hacen en una transacción
+     * para no dejar seguimientos huérfanos.
+     */
+    public function destroy(int $id): array
+    {
+        $programacion = $this->find($id);
+
+        if (!in_array($programacion->estado, ['finalizado', 'cancelado'], true)) {
+            throw new InvalidArgumentException(
+                'Solo se puede eliminar un viaje finalizado o cancelado. Cancele primero el viaje.',
+                409
+            );
+        }
+
+        $seguimientosEliminados = 0;
+
+        Capsule::connection()->transaction(function () use ($programacion, &$seguimientosEliminados) {
+            $seguimientosEliminados = Capsule::table('seguimientos_viajes')
+                ->where('programacion_viaje_id', $programacion->id)
+                ->delete();
+
+            $programacion->delete();
+        });
+
+        return [
+            'message' => 'Programación eliminada junto con su historial.',
+            'id' => $id,
+            'seguimientos_eliminados' => $seguimientosEliminados,
+        ];
+    }
+
+    /**
      * Valida campos y normaliza valores. En alta se exigen todos los
      * obligatorios; en edición solo se validan los campos presentes.
      */

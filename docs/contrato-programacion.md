@@ -44,9 +44,14 @@ compartida). `/health` sigue público.
 | POST | `/programaciones` | Programar un viaje | 201 + objeto |
 | PUT | `/programaciones/{id}` | Reprogramar (todos los campos editables) | 200 + objeto |
 | PATCH | `/programaciones/{id}` | Reprogramación parcial / cancelación | 200 + objeto |
+| DELETE | `/programaciones/{id}` | Eliminar viaje finalizado/cancelado | 200 + resumen |
 
-No se expone `DELETE /programaciones/{id}`: un viaje se **cancela** con
-`PATCH { "estado": "cancelado" }` para conservar el historial.
+Un viaje se **cancela** con `PATCH { "estado": "cancelado" }` para conservar el
+historial. `DELETE` solo se permite en `finalizado` o `cancelado` (`409` en un
+viaje activo) y elimina en una transacción el historial de `seguimientos_viajes`
+y la programación. Para reprogramar un viaje cerrado sin perder su historial se
+crea una nueva programación con `POST /programaciones` reutilizando conductor,
+vehículo y ruta.
 
 ### Filtros de `GET /programaciones`
 

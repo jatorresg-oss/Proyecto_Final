@@ -13,6 +13,8 @@ conectados a una sola base de datos (`logitrans`).
 
 ```
 frontend-logistica/
+├─ instalar.bat                  Inicio rápido: instala dependencias (Windows)
+├─ iniciar.bat                   Inicio rápido: levanta el sistema (Windows)
 ├─ frontend/                     Interfaz web (puerto 5501)
 │  ├─ index.html                 Inicio de sesión
 │  ├─ pages/
@@ -43,8 +45,10 @@ frontend-logistica/
 │  ├─ flujo-integracion.md       Flujo end-to-end y pruebas (Día 14)
 │  └─ qa-validaciones.md         Matriz PDF → implementación → pruebas (Día 15)
 ├─ scripts/
+│  ├─ lib.ps1                    Detección portable de PHP, Composer y MySQL
+│  ├─ setup.ps1                  Crea .env e instala vendor/ (una sola vez)
 │  ├─ start-all.ps1              Levanta frontend y servicios
-│  ├─ health-check.ps1           Verifica /health
+│  ├─ health-check.ps1           Verifica /health y el frontend
 │  ├─ import-db.ps1              Importa db/logitrans.sql
 │  └─ regression.ps1             Regresión HTTP de los 5 servicios (Día 16)
 └─ README.md
@@ -57,10 +61,38 @@ Middlewares / global`). Comparten únicamente la base de datos `logitrans`.
 
 ## Requisitos
 
-- XAMPP con PHP 8.2 y MySQL/MariaDB iniciados.
-- Composer 2 (`C:\xampp\php\composer.phar`).
+- PHP **8.0 o superior** con las extensiones `pdo_mysql`, `mbstring`,
+  `fileinfo` y `openssl` (XAMPP ya las incluye).
+- Composer 2 (`C:\xampp\php\composer.phar` en XAMPP).
+- MySQL / MariaDB iniciados.
+
+Los `composer.json` de los 5 servicios declaran `"php": "^8.0"` y fijan
+`"config": { "platform": { "php": "8.0.30" } }`, de modo que Composer resuelve
+dependencias compatibles con PHP 8.0 aunque se instale en un equipo con otra
+versión.
+
+Los scripts detectan PHP, Composer y MySQL automáticamente (PATH, XAMPP en
+`C:\`, `D:\`, `E:\` y rutas típicas de MariaDB/MySQL en `C:\Program Files`). Si
+usas rutas distintas, define `LOGITRANS_PHP_BIN`, `LOGITRANS_COMPOSER`,
+`LOGITRANS_MYSQL_BIN` y/o `LOGITRANS_MYSQLD_BIN`.
 
 ## Puesta en marcha
+
+### Inicio rápido en Windows (doble clic)
+
+En un equipo recién clonado, con XAMPP instalado:
+
+1. **`instalar.bat`**: detecta PHP y Composer, crea el `.env` de cada
+   microservicio e instala `vendor/` en los 5 servicios. Al final pregunta si
+   deseas importar la base de datos `[S/N]`; si respondes `S`, intenta arrancar
+   MySQL y ejecuta `scripts\import-db.ps1`.
+2. **`iniciar.bat`**: comprueba MySQL (lo arranca si es necesario), avisa de
+   puertos ocupados, levanta los 5 microservicios (`8001`–`8005`) y el frontend
+   (`5501`), y abre el navegador en <http://127.0.0.1:5501>.
+
+> La importación de `db/logitrans.sql` **recrea las tablas** (`DROP TABLE`), por
+> eso `instalar.bat` solo pregunta al final y no se ejecuta en cada arranque. Si
+> no quieres perder datos, responde `N` y haz copia de seguridad antes.
 
 ### 1. Base de datos
 
@@ -68,9 +100,20 @@ Middlewares / global`). Comparten únicamente la base de datos `logitrans`.
 powershell -ExecutionPolicy Bypass -File scripts\import-db.ps1
 ```
 
-o desde phpMyAdmin importando `db/logitrans.sql`. Ver `db/README.md`.
+o desde phpMyAdmin importando `db/logitrans.sql`. Ver `db/README.md`. El script
+acepta `-DbHost`, `-DbPort`, `-DbUser`, `-DbPassword` y `-SqlFile` si tu MySQL
+usa credenciales distintas de `root` sin contraseña.
 
 ### 2. Dependencias (una sola vez)
+
+La forma portable, sin rutas fijas:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+# -Force recrea .env y reinstala vendor/
+```
+
+Equivale a ejecutar Composer en cada servicio:
 
 ```powershell
 C:\xampp\php\php.exe C:\xampp\php\composer.phar install --working-dir=backend\ms-auth
@@ -84,8 +127,13 @@ C:\xampp\php\php.exe C:\xampp\php\composer.phar install --working-dir=backend\ms
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1
-powershell -ExecutionPolicy Bypass -File scripts\health-check.ps1
+powershell -ExecutionPolicy Bypass -File scripts\health-check.ps1 -IncludeFrontend
 ```
+
+`start-all.ps1` valida que PHP sea 8.0 o superior y admite `-BindHost 0.0.0.0`
+(acceso desde la red local), `-NoFrontend` y `-NoServices`. `health-check.ps1`
+reintenta cada comprobación y acepta `-ServerHost`, `-Retries` y
+`-DelaySeconds`.
 
 Abrir <http://127.0.0.1:5501>.
 
@@ -180,7 +228,13 @@ al cargar el panel.
   [`docs/qa-validaciones.md`](docs/qa-validaciones.md).
 - **Día 16:** catálogo centralizado [`docs/endpoints.md`](docs/endpoints.md),
   seeds de demostración con los cinco estados de viaje y regresión HTTP
-  automatizada (`scripts/regression.ps1`, 112 comprobaciones, 0 fallos).
+  automatizada (`scripts/regression.ps1`, 121 comprobaciones, 0 fallos).
+- **Día 17 (4 dic 2026):** verificación final del sistema levantado
+  (`health-check` OK + `scripts/regression.ps1` con 121/121 correctas). Se
+  añadieron `instalar.bat`, `iniciar.bat` y los scripts portables `lib.ps1` /
+  `setup.ps1`, compatibles con PHP 8.0, para instalar y arrancar el sistema en
+  otros equipos sin editar rutas. Proyecto listo para la prueba limpia de
+  entrega y para el commit del usuario.
 
 ## Pruebas
 

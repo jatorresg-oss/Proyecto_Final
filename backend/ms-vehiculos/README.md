@@ -4,7 +4,7 @@ Microservicio de gestión de vehículos del sistema **LogiTrans Express** (contr
 
 ## Stack
 
-- PHP 8+
+- PHP 8.0+
 - Slim Framework 4
 - Eloquent ORM (`illuminate/database`)
 - MySQL / MariaDB

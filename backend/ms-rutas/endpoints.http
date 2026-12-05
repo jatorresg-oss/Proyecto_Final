@@ -364,6 +364,18 @@ Content-Type: application/json
 
 { "observaciones": "Otra vez" }
 
+### Eliminar un viaje cancelado (borra su historial) -> 200
+DELETE {{host}}/programaciones/{{nuevaProgramacion}}
+Authorization: Bearer {{token}}
+
+### Eliminar un viaje activo -> 409
+DELETE {{host}}/programaciones/2
+Authorization: Bearer {{token}}
+
+### Eliminar dos veces el mismo viaje -> 404
+DELETE {{host}}/programaciones/{{nuevaProgramacion}}
+Authorization: Bearer {{token}}
+
 ### Editar un viaje en_transito -> 409
 PATCH {{host}}/programaciones/2
 Authorization: Bearer {{token}}
